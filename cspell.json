@@ -260,6 +260,17 @@
 		"nonoverlapping",
 		"unrun",
 		"commitar",
-		"nonblank"
+		"nonblank",
+		"backticked",
+		"blockquotes",
+		"fsdecode",
+		"normpath",
+		"posixpath",
+		"redirections",
+		"rmtree",
+		"rsplit",
+		"shutil",
+		"subn",
+		"unparseable"
 	]
 }
