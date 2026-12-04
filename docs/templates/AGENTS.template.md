@@ -1,66 +1,70 @@
 # AGENTS.md
 
 ```yaml
-casa-repo-id: <nome-canônico-do-repo> # usado em referências cross-repo (repo:ADR-0001)
-casa-tier: T1 # T0 (leve) | T1 (padrão) — STANDARD §3
-casa-version: 1.8 # versão do contrato CASA adotado (promessa do repo, ADR-0010)
-casa-standard-ref: <sha> # versão do casa-standard de origem — o casa-init carimba
+casa-repo-id: <repo-canonical-name> # used in cross-repo references (repo:ADR-0001)
+casa-tier: T1 # T0 (light) | T1 (standard) — STANDARD §3
+casa-version: 1.13 # adopted CASA contract version (repo promise, ADR-0010)
+casa-standard-ref: <sha> # source casa-standard snapshot — stamped by casa-init
 ```
 
-> Padrão: https://github.com/atplus-digital/casa-standard (STANDARD.md)
-> ROUTER (CASA §4): carga sempre, teto ~150 linhas. Só alto-ROI transversal.
-> Estourou o teto → conteúdo desce para docs/context/, fica o ponteiro.
-> ⚠️ NÃO usar @import para colar capítulos: @import expande tudo no launch.
-> Regras de um pacote específico → <subdir>/AGENTS.md (lazy nativo, nearest-wins).
+> Standard: https://github.com/atplus-digital/casa-standard (STANDARD.md)
+> ROUTER (CASA §4): always loaded, ~150-line cap. Cross-cutting high-ROI only.
+> Over the cap → push details down to docs/context/, keep only a pointer here.
+> ⚠️ DO NOT use @import to inline chapters: @import expands everything at launch.
+> Package-specific rules → <subdir>/AGENTS.md (native lazy loading, nearest-wins).
 
-## Contexto em 5 linhas
+## Context in 5 lines
 
-<!-- O que este sistema é, pra quem, e qual o stack principal. Máximo 5 linhas. -->
+<!-- What this system is, who it serves, and its primary stack. Max 5 lines. -->
 
-## Infra & ambientes
+## Infra & environments
 
-<!-- Onde roda; o que é self-hosted. ⚠️ Liste ferramentas que NUNCA usar
-     (ex.: "Supabase self-hosted → nunca usar o supabase CLI").
-     Detalhe extenso → docs/context/INFRA.md (ponteiro no mapa abaixo). -->
+<!-- Where it runs; what is self-hosted. ⚠️ List tools you must NEVER use
+     (e.g., "Self-hosted Supabase → never run the supabase CLI").
+     Extensive detail → docs/context/INFRA.md (add pointer to the map below). -->
 
-## Como rodar localmente
+## How to run locally
 
 ```bash
-# comandos exatos, copiáveis
+# exact, copyable commands
 ```
 
-## Como validar (DoD global do repo)
+## How to validate (global repo DoD)
 
 ```bash
-npm run typecheck        # exit 0
-npm test                 # tudo verde
+python3 scripts/docs-check   # exit 0 — CASA gate (STANDARD §8)
 ```
 
-## Como fazer deploy
+<!-- Add this repo's REAL build/test commands to the block above, with a binary
+     pass criterion in the comment (e.g., `pytest -q   # exit 0`). Copying sample
+     commands the repo does not have passes docs-check and lies (STANDARD §7). -->
 
-<!-- Ferramenta/script oficial, ordem, e o que NÃO fazer. -->
+## How to deploy
+
+<!-- Official tool/script, sequence, and what NOT to do. -->
 
 ## Git & PRs
 
-<!-- Convenções; quando fazer commit; se há remote; se o agente abre PR sem ser pedido. -->
+<!-- Conventions; when to commit; whether a remote exists; whether agents open PRs unprompted. -->
 
 ## Gotchas
 
-<!-- Conhecimento NÃO-INFERÍVEL que já custou tentativas falhas. Todo gotcha
-     descoberto pelo agente DEVE ser registrado aqui. -->
+<!-- CROSS-CUTTING, NON-INFERABLE knowledge that already cost failed attempts (toolchain,
+     environment, repo-wide rules). A gotcha scoped to one feature goes to that feature's
+     docs/context/ chapter, listed in the Context map below (ADR-0020). -->
 
 -
 
-## Mapa de contexto
+## Context map
 
-<!-- Índice dos capítulos (docs/context/), cada um com QUANDO carregar.
-     Capítulo = estado atual, imperativo, atemporal. Decisão datada = ADR. -->
+<!-- Index of chapters (docs/context/), each stating WHEN to load it.
+     Chapter = current, imperative, timeless state. Dated decision = ADR. -->
 
-| Capítulo       | Quando carregar |
-| -------------- | --------------- |
-| (nenhum ainda) | —               |
+| Chapter    | When to load |
+| ---------- | ------------ |
+| (none yet) | —            |
 
-## Mapa de docs
+## Docs map
 
-- Decisões: `docs/adr/` · Comportamento: `docs/specs/` (READMEs GERADOS — não editar)
-- Validar: `scripts/docs-check` · Regenerar índices: `scripts/docs-check --emit-index`
+- Decisions: `docs/adr/` · Behavior: `docs/specs/` (GENERATED READMEs — do not edit)
+- Validate: `scripts/docs-check` · Regenerate indices: `scripts/docs-check --emit-index`

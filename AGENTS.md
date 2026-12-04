@@ -3,8 +3,8 @@
 ```yaml
 casa-repo-id: agent-skills # usado em referências cross-repo (repo:ADR-0001)
 casa-tier: T0 # T0 (leve) | T1 (padrão) — STANDARD §3
-casa-version: 1.8 # versão do contrato CASA adotado (promessa do repo, ADR-0010)
-casa-standard-ref: 7cdb964 # versão do casa-standard de origem — o casa-init carimba
+casa-version: 1.13 # versão do contrato CASA adotado (promessa do repo, ADR-0010)
+casa-standard-ref: 96f8d30197ebb7a5ddf11cd47ad14256b1a55767 # versão do casa-standard de origem — o casa-init carimba
 ```
 
 > Padrão: https://github.com/atplus-digital/casa-standard (STANDARD.md)
@@ -87,6 +87,11 @@ bun run skills-check    # relações e arquivos publicados das skills válidos
 - `skills/*/evals` é tooling privado de avaliação: o build remove o diretório;
   o `skills-check` considera catálogos/runners, mas ignora `evals/fixtures` e
   `evals/results`.
+
+- Em build temporário, aponte `AGENTS_SKILLS_BUILD_OUTPUT` para um caminho
+  terminado em `/skills`. Nomes de saída como `build` são removidos pela
+  limpeza do próprio build. Use `AGENTS_SKILLS_BUILD_DEPLOY=0` para validar
+  sem atualizar a instalação local.
 
 - Evals de orquestração devem somar a telemetria do controlador e dos
   descendentes; tempo de gravação de artefatos não mede execução. Preserve
