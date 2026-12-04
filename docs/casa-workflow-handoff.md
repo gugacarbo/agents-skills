@@ -1,9 +1,9 @@
 # Handoff histórico — criação da skill `casa-workflow` (obsoleto)
 
 > ⚠️ **OBSOLETO — não use este arquivo como instrução de runtime.** Ele preserva
-> decisões e resultados da criação inicial, inclusive um gate anterior que foi
-> substituído. A fonte vigente é `skills/casa-workflow/SKILL.md` e suas
-> referências; novos ajustes devem ser feitos e avaliados ali.
+> decisões e resultados da criação inicial. A skill local criada neste
+> handoff foi renomeada para `casa-standard` e depois removida deste repo.
+> O ciclo de entrega está nas skills oficiais do CASA Standard.
 >
 > Documento histórico e não normativo. Ele preserva o brainstorming aprovado, as descobertas técnicas e o
 > plano de criação da skill para retomada em outro workspace. Ele não é uma ADR,

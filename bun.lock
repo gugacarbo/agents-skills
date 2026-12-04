@@ -24,10 +24,6 @@
       "name": "@gugacarbo/skill-brainstorm",
       "version": "0.0.0",
     },
-    "skills/casa-standard": {
-      "name": "@gugacarbo/skill-casa-standard",
-      "version": "0.0.0",
-    },
     "skills/orchestrate-implementation": {
       "name": "@gugacarbo/skill-orchestrate-implementation",
       "version": "0.0.0",
@@ -251,8 +247,6 @@
     "@emnapi/wasi-threads": ["@emnapi/wasi-threads@1.2.2", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-c95qOXkHdydNKhscBTebqEC1CVAZpyqOfVfBzQ1qgzyl3gfeldUjIggDbIZgDKsHLgnsM+igH7TJ/eAasaVuMA=="],
 
     "@gugacarbo/skill-brainstorm": ["@gugacarbo/skill-brainstorm@workspace:skills/brainstorm"],
-
-    "@gugacarbo/skill-casa-standard": ["@gugacarbo/skill-casa-standard@workspace:skills/casa-standard"],
 
     "@gugacarbo/skill-master": ["@gugacarbo/skill-master@workspace:skills/skill-master"],
 
