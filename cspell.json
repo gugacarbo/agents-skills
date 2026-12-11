@@ -271,6 +271,8 @@
 		"rsplit",
 		"shutil",
 		"subn",
-		"unparseable"
+		"unparseable",
+		"codigo",
+		"reapproval"
 	]
 }

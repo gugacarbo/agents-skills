@@ -108,3 +108,5 @@ other agents. The controller must never fill `<REVIEW_MODEL>` or
 model; use the `task review` model for unit reviews and the `final review`
 model for the final review.
 Use `n/a` for `<REVIEW_EFFORT>` only when the harness has no effort control.
+Record requested model/effort and claim it was applied only when dispatch
+metadata confirms it; otherwise report it as requested/unconfirmed.
