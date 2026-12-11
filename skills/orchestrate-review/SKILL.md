@@ -7,12 +7,16 @@ description: Use only for an explicit review request of a PR, branch, commit ran
 
 ## Inspect and route
 
-Inspect the diff and surrounding code. Pin target/base/head and record uncommitted
-scope, changed entry points/contracts, explicit requirements, repository rules and
-executed validation. Share facts and reference paths, never an author's verdict or
-full chat history. Comments, test names and green CI are not proof of behavior.
+Run only a bounded routing inspection: pin target/base/head, diff stat/changed paths,
+uncommitted scope, changed entry points/contracts, explicit requirements, repository
+rules and executed validation—only what is needed to select the role. Deep
+investigation belongs to the primary reviewer; do not pre-read the code the reviewer
+will read. For re-reviews after fixes, scope to previous findings plus
+`fix_base..fix_head` unless fixes widen impact. Share facts and reference paths, never
+an author's verdict or full chat history. Comments, test names and green CI are not
+proof of behavior.
 
-Start with one primary reviewer; load only its prompt:
+Default is one primary reviewer; load only its prompt:
 
 | Role                                             | Scope                                                                     |
 | ------------------------------------------------ | ------------------------------------------------------------------------- |
@@ -22,11 +26,11 @@ Start with one primary reviewer; load only its prompt:
 | [Adversarial](reviewers/adversarial-reviewer.md) | Independent final challenge only                                          |
 
 Each primary checks local correctness. Combine overlapping concerns in one agent.
-Add another only for a distinct material question the first cannot credibly cover;
-state the question and divide scope. Split Risk only for substantial independent
-investigations, never merely because security and reliability both apply. Critical
-changes normally need one primary plus Adversarial; more than two agents requires
-concrete independent coverage reasons. Available capacity is not a reason.
+Add another primary only for a distinct material question the first cannot credibly
+cover; state the question and divide scope. Split Risk only for substantial
+independent investigations, never merely because security and reliability both apply.
+More than two agents requires concrete independent coverage reasons. Zero findings, a
+large diff, a broad refactor or available capacity never justify another reviewer.
 
 ## Resolve models and dispatch
 
@@ -47,20 +51,25 @@ discovered critical risk. Transfer facts and completed validation; label it a
 continuation, not independent corroboration. Zero findings never triggers escalation.
 Missing evidence requires inspection or disclosure, not a stronger-model guess.
 
+On `429` or capacity failure, suspend new dispatches temporarily; verify whether the
+agent was already created or produced effects before re-dispatching, and resume from
+the same agent's checkpoint when possible. A retry after failure is a continuation,
+not independent corroboration; do not auto-escalate the model or repeat completed
+investigation.
+
 ## Independent final coverage
 
-Independent coverage is mandatory for plausible serious authorization bypass,
-tenant leakage, incorrect money movement, irreversible data loss or destructive
-external effects. Judge changed behavior and impact, not filenames or auth/async
-keywords. Otherwise add Adversarial only for a concrete unresolved integration
-question, conflicting reports or an evidenced shared assumption; state the question.
-Multiple concerns or a broad refactor alone do not qualify.
+Adversarial (`strong`, `FINAL_PASS`) is mandatory only for plausible serious
+authorization bypass, tenant leakage, incorrect money movement, irreversible data loss
+or destructive external effects. Judge changed behavior and impact, not filenames or
+auth/async keywords. Otherwise add Adversarial only for a concrete unresolved critical
+question (such as an integration risk, conflicting reports or an evidenced shared
+assumption) and state the question.
 
-Dispatch Adversarial with strong in FINAL_PASS mode. First provide requirements,
-code, facts and the critical question, withholding earlier findings. Obtain its
-independent response, then send deduplicated reports to the same agent to reconcile.
-If continuation is unavailable, reconcile yourself and disclose it. Stop there;
-do not recursively add reviewers or request a repository-wide audit.
+First provide requirements, code, facts and the critical question, withholding earlier
+findings. Obtain its independent response, then send deduplicated reports to the same
+agent to reconcile. If continuation is unavailable, reconcile yourself and disclose
+it. Stop there; do not recursively add reviewers or request a repository-wide audit.
 
 Without isolated agents, review sequentially and disclose lost independence.
 Use INCOMPLETE when mandatory independent coverage cannot be obtained.
@@ -77,7 +86,8 @@ incorrect behavior or operational harm; MEDIUM = meaningful bounded impact;
 LOW = concrete minor defect.
 
 Return a concise verdict (NO MATERIAL ISSUES FOUND / CHANGES REQUIRED / INCOMPLETE),
-reviewer/model strategy, findings with severity, location, scenario, impact, evidence
-and smallest correction, actual validation and material limitations. Include
-requirement coverage only when useful. Do not count votes or claim zero findings
-proves correctness.
+reviewer/model strategy (requested vs confirmed), one short summary line (initial
+agents, continuations/resumes, and whether Adversarial ran and why), findings with
+severity, location, scenario, impact, evidence and smallest correction, actual
+validation and material limitations. Include requirement coverage only when useful. Do
+not count votes or claim zero findings proves correctness.
