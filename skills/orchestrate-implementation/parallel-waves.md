@@ -47,8 +47,12 @@ in the integration worktree. The remaining waves stay eligible for parallelism.
 For each completed unit, in the predetermined order:
 
 1. cherry-pick its commits oldest-first into the integration branch;
-2. re-run that unit's focused validation in the integration worktree — units
-   were validated in isolation, and combinations are where they break;
+2. run cheap focused checks per cherry-pick in the integration worktree to
+   locate integration conflicts early; reuse existing evidence when the tree
+   and relevant inputs did not change, and prefer one combined run of heavy
+   checks after the whole wave is integrated without dropping canonical
+   validations (global validation still runs on the final head, including after
+   fixes);
 3. on success, remove the unit's worktree. Keep its branch until the run ends,
    as a resume reference.
 

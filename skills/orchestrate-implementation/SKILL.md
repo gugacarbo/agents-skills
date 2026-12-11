@@ -13,8 +13,10 @@ reporting. It never implements or fixes product code itself.
 
 - Units: shaped by the plan's dependency graph; fewest units per wave.
 - Parallelism: automatic, only for waves that pass section 3.
-- Unit review: decided per unit by risk (section 5).
-- Final review: always, unless the user explicitly turns it off.
+- Unit review: decided per unit by risk (section 5); single-unit plans use one
+  comprehensive review.
+- Final review: always (serves as the single comprehensive review on single-unit
+  plans), unless the user explicitly turns it off.
 - Workspace: isolated worktree, detected from Git (section 1).
 - Maximum correction rounds: 2 (review findings and final validation).
 - Per-unit validation: focused, run by the implementer; the controller checks
@@ -71,7 +73,9 @@ Three roles need a concrete model and effort:
 Resolve each role in this order:
 
 1. models/efforts the user gave in the request;
-2. a concrete system/workspace default configured by the user;
+2. a concrete system/workspace default configured by the user (including a
+   concrete model in a native agent definition — needs no new per-run
+   approval);
 3. otherwise, propose them.
 
 `auto`, `inherit`, an omitted model, or an implicit default never count as
@@ -80,7 +84,9 @@ show one choice per role with a one-line reason, then request a single
 approval before any dispatch.
 
 Do not save proposals between runs, build a per-unit model matrix, or escalate
-to a more expensive model automatically.
+to a more expensive model automatically. Record requested model/effort and
+claim it was applied only when dispatch metadata confirms it; otherwise report
+it as requested/unconfirmed.
 
 Harness limits: when the harness has no effort control, record effort as `n/a`
 — it is not a blocker. When the harness cannot resume a subagent, "resume"
@@ -101,8 +107,8 @@ Implementation run
 Plan: <path>
 Workspace: <isolated | existing isolated | explicitly in-place>
 Tasks: <N> -> Units: <M>; waves: <A -> [B || C] -> D | sequential>
-Unit reviews: <units and risk reasons; skipped coverage>
-Final review: <enabled | disabled by request>; fix rounds: <0..2>
+Unit reviews: <units and risk reasons; skipped coverage | deferred to single-unit final review>
+Final review: <enabled | single-unit comprehensive | disabled by request>; fix rounds: <0..2>
 Models:
   implement: <model / effort>
   task review: <model / effort>
@@ -188,6 +194,11 @@ capacity, including controllers. If full, wait for a completion/capacity event;
 do not retry spawns, list agents or repeat preflight on every timeout. Refresh
 capacity when an event indicates it may have changed.
 
+On `429`/capacity failure, suspend new dispatches temporarily, verify whether
+the agent was actually created or had effects before re-dispatching, and resume
+from its checkpoint when possible. A retry after failure is not independent
+corroboration; never auto-escalate the model or repeat completed investigation.
+
 A unit gets its own worktree if and only if it runs in a parallel wave;
 sequential units share the integration worktree. When a wave qualifies, read
 [`parallel-waves.md`](parallel-waves.md) for setup, integration, conflict
@@ -202,6 +213,10 @@ its old write scope; keep acceptance, validation, base/head and commits separate
 Use a fresh worker for unrelated scope, required independence, incompatible
 workspace/model, unavailable context or evidenced confusion. Never reuse an
 implementer as its independent reviewer. Do not resume one writer concurrently.
+
+When the harness exposes native agent definitions (such as a `spawn_subagent`
+tool), read [`harness-mapping.md`](harness-mapping.md) to map roles and combine
+tool restrictions with the textual execution boundaries.
 
 Use [`implementer-prompt.md`](implementer-prompt.md) as the compact contract,
 with the approved `implement` model and effort. Include the execution-boundary
@@ -265,6 +280,17 @@ with unrequested individual reviews.
 Use [`generic-reviewer-prompt.md`](generic-reviewer-prompt.md) for unit and
 final reviews by default. Use `orchestrate-review` only when the user's request
 explicitly asks for it or for a full code review.
+
+### Single-unit plans
+
+When the plan resolves to exactly one unit, run focused validation and final
+validation first, then ONE comprehensive review (`final review` model) covering
+requirements, the unit, and validation evidence. Do not run both a unit review
+and a final review of the same diff unless the user explicitly asks or a serious
+independent-review risk applies (serious authorization bypass, tenant leakage,
+incorrect money movement, irreversible data loss, or destructive external
+effects). If an initial unit review was indispensable, the final step resumes
+the same reviewer only for integration, global coverage, and final evidence.
 
 ### Finding gate
 
@@ -383,7 +409,9 @@ report the blocker.
 ## 8. Run final review
 
 Run the final review after global validation, with the `final review` model,
-unless the user explicitly turned it off. It covers:
+unless the user explicitly turned it off. For single-unit plans, follow section
+5 (one comprehensive review, or resume the initial reviewer if an earlier unit
+review was indispensable). Otherwise it covers:
 
 - cross-unit integration, architecture, and regressions;
 - global requirement coverage and validation evidence;
@@ -434,6 +462,7 @@ Optional observations: <short useful summary | none>
 Branch: <branch>
 Worktree: <path>
 Head: <sha>
+Run metrics: initial agents <N>; resumes <N>; waves <N>; active time <~t>; CI wait <~t | n/a>
 ```
 
 For a blocked run, fill `Next action` with a bounded authorized fix/reversal or
@@ -447,3 +476,19 @@ Post it to a PR or issue only when the user requests or confirms that action.
 
 Do not merge, push, create a PR, or remove the integration worktree unless the
 user explicitly requests that action.
+
+## 11. PR/CI follow-up (only when explicitly requested)
+
+Applies only when the user explicitly asked to push, open/update a PR, or watch
+CI; otherwise never publish or touch remotes:
+
+1. Publish/update the PR and record `headSha` and `runId` (when present).
+2. Check CI state once and arm a single watcher that notifies on exit when the
+   harness supports background wake notifications.
+3. End the turn reporting `waiting for CI` (`aguardando CI`).
+4. On wake, report success or route the concrete failure to the implementer.
+5. After the fix, pass full final validation on the new head (section 8),
+   scoped-review only the delta, and push/watch via steps 1–3 (single watcher).
+
+Without wake support: record state, state the limitation, do not promise
+automatic resumption, and never loop on shell output polling.

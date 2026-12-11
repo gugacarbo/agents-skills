@@ -30,3 +30,16 @@ If none, say so in one sentence. Include actual validation; limitations only whe
 material to the conclusion. For FINAL_PASS first return independent assumptions;
 prior reports arrive only afterward for reconciliation.
 ```
+
+`PROFILE / REQUESTED MODEL / EFFORT` captures the requested configuration at dispatch;
+record `CONFIRMED MODEL / EFFORT` only after dispatch in the final report from actual
+execution metadata.
+
+## Native delegation
+
+When the harness exposes native agent definitions (e.g. a `spawn_subagent` tool with
+`agent`, `task`, `context`, `readonly`, `isolation` and `background`), map this envelope
+onto those fields, use the native code-reviewer definition when it exists, set
+`readonly: true` so the read-only boundary is enforced by tool scope plus text, and use
+the model configured in that native definition as the repository mapping without extra
+per-run approval.

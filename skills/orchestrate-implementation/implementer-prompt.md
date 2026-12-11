@@ -104,3 +104,5 @@ Subagent:
 The controller must never fill `<IMPLEMENT_MODEL>` or `<IMPLEMENT_EFFORT>` with
 `auto`, `inherit`, an omitted value, or an unapproved model.
 Use `n/a` for `<IMPLEMENT_EFFORT>` only when the harness has no effort control.
+Record requested model/effort and claim it was applied only when dispatch
+metadata confirms it; otherwise report it as requested/unconfirmed.

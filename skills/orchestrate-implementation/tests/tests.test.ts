@@ -8,6 +8,7 @@ const read = (path: string) => readFileSync(resolve(skillRoot, path), "utf8");
 const primaryFiles = [
 	"SKILL.md",
 	"parallel-waves.md",
+	"harness-mapping.md",
 	"implementer-prompt.md",
 	"generic-reviewer-prompt.md",
 ];
@@ -187,7 +188,7 @@ describe("maintenance", () => {
 	test("primary files stay focused", () => {
 		for (const path of primaryFiles) {
 			const lines = read(path).split("\n").length;
-			expect(lines).toBeLessThanOrEqual(path === "SKILL.md" ? 450 : 200);
+			expect(lines).toBeLessThanOrEqual(path === "SKILL.md" ? 500 : 200);
 		}
 	});
 
@@ -239,6 +240,13 @@ describe("maintenance", () => {
 			"no-final-review-keeps-risk-selection",
 			"blocked-unit-becomes-blocker",
 			"deferred-findings-controller-summary",
+			"single-unit-one-review",
+			"single-unit-serious-risk-keeps-independence",
+			"ci-watch-with-wake",
+			"ci-without-wake-no-polling",
+			"quota-429-recovery",
+			"native-model-default-no-reapproval",
+			"requested-vs-confirmed-model",
 		]) {
 			expect(names.has(name)).toBe(true);
 		}
@@ -269,5 +277,23 @@ describe("portable subagent boundaries", () => {
 		expect(skill).toContain("Never edit a subagent-owned worktree");
 		expect(skill).toContain("integration workspace with no active writer");
 		expect(read("parallel-waves.md")).toContain("explicit ownership handoff");
+	});
+
+	test("issue #15 efficiency and delegation invariants are documented", () => {
+		expect(section(skill, "4. Dispatch implementers")).toContain(
+			"[`harness-mapping.md`](harness-mapping.md)",
+		);
+		expect(skill).toContain("### Single-unit plans");
+		expect(skill).toContain("ONE comprehensive review");
+		expect(skill).toContain("`429`/capacity failure");
+		expect(skill).toContain("requested/unconfirmed");
+		expect(section(skill, "10. Finish")).toContain("Run metrics:");
+		expect(skill).toContain("never loop on shell output polling");
+		for (const file of [
+			"implementer-prompt.md",
+			"generic-reviewer-prompt.md",
+		]) {
+			expect(read(file)).toContain("requested/unconfirmed");
+		}
 	});
 });

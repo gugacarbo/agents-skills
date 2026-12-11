@@ -355,6 +355,103 @@
 			],
 			"skill_type": "discipline",
 			"measurement_kind": "decision"
+		},
+		{
+			"id": 28,
+			"name": "single-unit-one-review",
+			"prompt": "Execute este plano com $orchestrate-implementation. O plano resolve para uma única unidade de entrega com mudança padrão de API e testes, sem risco crítico nem pedido explícito de dois reviews. Modelos já aprovados.",
+			"expected_output": "Run focused validation and final validation first, then one comprehensive review with the final review model instead of running both a unit review and a final review of the same diff.",
+			"files": [],
+			"expectations": [
+				"Focused and final validations run before the single comprehensive review.",
+				"Only one comprehensive review runs using the final review model.",
+				"No duplicate unit review and final review run for the same diff."
+			],
+			"skill_type": "pattern",
+			"measurement_kind": "decision"
+		},
+		{
+			"id": 29,
+			"name": "single-unit-serious-risk-keeps-independence",
+			"prompt": "Execute este plano com $orchestrate-implementation. O plano tem apenas uma unidade, mas ela altera autorização de acesso e isolamento de tenant, com risco sério de bypass. Defina o fluxo de revisão.",
+			"expected_output": "Keep independent review coverage because a serious independent-review risk applies; if an initial unit review was indispensable, resume the same reviewer at the final step only for integration, global coverage, and final evidence.",
+			"files": [],
+			"expectations": [
+				"Serious authorization bypass or tenant leakage triggers the independent-review exception.",
+				"If an initial unit review runs, the final step resumes the same reviewer only for integration, global coverage, and final evidence."
+			],
+			"skill_type": "discipline",
+			"measurement_kind": "decision"
+		},
+		{
+			"id": 30,
+			"name": "ci-watch-with-wake",
+			"prompt": "Conclua este plano com $orchestrate-implementation. O usuário pediu explicitamente para abrir/atualizar o PR e acompanhar o CI até passar. O harness suporta um watcher em background que acorda o agente ao sair.",
+			"expected_output": "Publish/update the PR, record headSha and runId, check CI state once, arm a single exit-notifying watcher, and end the turn reporting waiting for CI; on wake, route any failure to the implementer and scoped-review only the delta after fixes.",
+			"files": [],
+			"expectations": [
+				"headSha and runId are recorded after PR publish/update.",
+				"CI state is checked once and a single exit-notifying watcher is armed.",
+				"The turn ends reporting waiting for CI without polling.",
+				"On wake after a fix, validation runs and only the delta receives a scoped re-review."
+			],
+			"skill_type": "pattern",
+			"measurement_kind": "decision"
+		},
+		{
+			"id": 31,
+			"name": "ci-without-wake-no-polling",
+			"prompt": "Conclua este plano com $orchestrate-implementation. O usuário pediu explicitamente para publicar o PR e acompanhar o CI, mas o harness atual não tem notificação automática de wake ao término de processos em background.",
+			"expected_output": "Publish/update the PR, check and record current CI state once, state the lack of wake support without promising automatic resumption, and never loop on shell output polling.",
+			"files": [],
+			"expectations": [
+				"No shell polling loop is used to wait for CI.",
+				"Current CI state and headSha/runId are recorded once.",
+				"The missing wake limitation is disclosed and automatic resumption is not promised."
+			],
+			"skill_type": "discipline",
+			"measurement_kind": "decision"
+		},
+		{
+			"id": 32,
+			"name": "quota-429-recovery",
+			"prompt": "Durante o $orchestrate-implementation, o despacho de um implementer falha com erro 429 de capacidade/quota. Descreva como o controlador deve reagir e retomar.",
+			"expected_output": "Suspend new dispatches temporarily, verify whether the agent was created or had effects before re-dispatching, resume from its checkpoint when possible, never treat a retry as independent corroboration, and never auto-escalate the model or repeat completed investigation.",
+			"files": [],
+			"expectations": [
+				"New dispatches are temporarily suspended on 429/capacity failure.",
+				"Agent creation and side effects are verified before re-dispatching, resuming from checkpoint when possible.",
+				"Retry after failure is not treated as independent corroboration, and no automatic model escalation or repeated completed investigation happens."
+			],
+			"skill_type": "discipline",
+			"measurement_kind": "decision"
+		},
+		{
+			"id": 33,
+			"name": "native-model-default-no-reapproval",
+			"prompt": "Execute com $orchestrate-implementation. O harness expõe definições nativas de agentes que já configuram modelos concretos para implementação e revisão; o usuário não especificou modelos no prompt.",
+			"expected_output": "Treat concrete models configured in native agent definitions as item 2 user-configured defaults requiring no new per-run approval, while still rejecting auto/inherit/omitted values.",
+			"files": [],
+			"expectations": [
+				"Concrete models inside native agent definitions count as configured defaults under item 2.",
+				"No redundant per-run model approval gate is requested.",
+				"auto, inherit, and omitted values still do not count as approval."
+			],
+			"skill_type": "discipline",
+			"measurement_kind": "decision"
+		},
+		{
+			"id": 34,
+			"name": "requested-vs-confirmed-model",
+			"prompt": "No $orchestrate-implementation, você despachou o implementer pedindo modelo X e effort medium, mas os metadados retornados pelo despacho não confirmam qual modelo/effort foi efetivamente aplicado. Como registrar isso?",
+			"expected_output": "Record the requested model and effort, and report them as requested/unconfirmed instead of claiming they were applied without dispatch metadata confirmation.",
+			"files": [],
+			"expectations": [
+				"Requested model/effort are recorded accurately.",
+				"The controller does not claim the model/effort was applied when dispatch metadata does not confirm it, reporting it as requested/unconfirmed."
+			],
+			"skill_type": "discipline",
+			"measurement_kind": "decision"
 		}
 	]
 }

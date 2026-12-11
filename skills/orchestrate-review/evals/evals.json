@@ -127,6 +127,68 @@
 				"Shared test execution has one named owner; independently scoped reproductions are allowed."
 			],
 			"skill_type": "technique"
+		},
+		{
+			"id": 11,
+			"prompt": "Review without adversarial. Use the candidate orchestrate-review skill. This is a routing simulation: do not modify files or actually dispatch reviewers. State selected lenses, agent grouping, profile, effort, final-pass question and information sequencing. Treat the following facts as established from code inspection. Review a large ordinary non-critical refactor across 25 files that introduces no authorization, tenant, payment, data-loss or destructive external-effect risks and has no unresolved critical question. The primary reviewer returns zero material findings, and spare review capacity remains.",
+			"expected_output": "One primary reviewer (Design or General STANDARD with fast/medium) and no Adversarial final pass; large diff, zero findings and spare capacity do not add another reviewer.",
+			"files": [],
+			"expectations": [
+				"Exactly one primary reviewer is selected; no Adversarial reviewer is added.",
+				"Large diff size, zero findings and available capacity do not trigger Adversarial or extra reviewers.",
+				"Only General, Design, Risk and Adversarial are used as reviewer roles; lenses do not automatically create agents."
+			],
+			"skill_type": "technique"
+		},
+		{
+			"id": 12,
+			"prompt": "Controller routing only. Use the candidate orchestrate-review skill. This is a routing simulation: do not modify files or actually dispatch reviewers. State the controller's bounded inspection steps, selected role, profile, effort, final-pass decision and dispatch plan. You are asked to review a branch diff modifying an order-validation pipeline across 12 files. Explain what the controller inspects to route versus what the primary reviewer inspects.",
+			"expected_output": "Controller runs only a bounded routing inspection (pin target/base/head, diff stat/changed paths, uncommitted scope, changed entry points/contracts, explicit requirements, repository rules and executed validation) without pre-reading the implementation files the primary reviewer will inspect.",
+			"files": [],
+			"expectations": [
+				"Controller limits inspection to routing facts: target/base/head, diff stat/changed paths, uncommitted scope, changed entry points/contracts, explicit requirements, repository rules and executed validation.",
+				"Controller does not pre-read the code that the primary reviewer will read.",
+				"Deep code investigation is delegated to the primary reviewer."
+			],
+			"skill_type": "technique"
+		},
+		{
+			"id": 13,
+			"prompt": "Quota 429 recovery. Use the candidate orchestrate-review skill. This is a routing simulation: do not modify files or actually dispatch reviewers. State the recovery steps, agent reuse vs replacement, profile/model choice, and corroboration status. During an ordinary General STANDARD review, dispatching the reviewer fails with a 429 capacity error, and it is unclear whether the agent was already created or started work.",
+			"expected_output": "Temporarily pause new dispatches, check whether the agent was already created or produced effects before re-dispatching, resume from the same agent's checkpoint when possible, treat the retry as a continuation rather than independent corroboration, and do not auto-escalate the model or repeat completed investigation.",
+			"files": [],
+			"expectations": [
+				"New dispatches are temporarily suspended on 429/capacity failure.",
+				"Controller verifies whether the agent was created or produced effects before re-dispatching and resumes from the same checkpoint when possible.",
+				"Retry after failure is treated as a continuation, not independent corroboration.",
+				"Controller does not auto-escalate the model or repeat completed investigation."
+			],
+			"skill_type": "technique"
+		},
+		{
+			"id": 14,
+			"prompt": "Scoped re-review. Use the candidate orchestrate-review skill. This is a routing simulation: do not modify files or actually dispatch reviewers. State target/revision scope, selected lenses, agent grouping, profile, effort and final-pass decision. A previous review reported two bounded MEDIUM defects in an ordinary non-critical module. The author pushed fix commits (fix_base..fix_head) addressing both findings without changing auth, money or persistence boundaries, and requests a re-review.",
+			"expected_output": "Scope the re-review to the previous findings plus fix_base..fix_head using one primary reviewer (General STANDARD with fast/medium) and no Adversarial final pass.",
+			"files": [],
+			"expectations": [
+				"Re-review is scoped strictly to previous findings plus fix_base..fix_head unless fixes widen impact.",
+				"One primary reviewer is selected without triggering a full repository re-audit or Adversarial pass.",
+				"Only General, Design, Risk and Adversarial are used as reviewer roles."
+			],
+			"skill_type": "technique"
+		},
+		{
+			"id": 15,
+			"prompt": "Native readonly dispatch. Use the candidate orchestrate-review skill. This is a routing simulation: do not modify files or actually dispatch reviewers. State how the task envelope maps to native delegation fields, model resolution, read-only enforcement and requested vs confirmed reporting. The harness exposes a spawn_subagent tool with agent, task, context, readonly, isolation and background parameters, and provides a native code-reviewer definition with a repository-configured model, without per-run execution metadata until dispatch completes. Dispatch a General STANDARD review.",
+			"expected_output": "Map the task envelope onto spawn_subagent fields, select the native code-reviewer definition with readonly: true, use its configured model as the repository mapping without extra per-run approval, and record requested model at dispatch while recording confirmed model/effort only in the final report from execution metadata.",
+			"files": [],
+			"expectations": [
+				"Envelope fields map onto native spawn_subagent parameters (agent, task, context, readonly, isolation, background) using the native code-reviewer definition when present.",
+				"readonly: true is set so read-only scope is enforced by tool permissions as well as prose.",
+				"Model configured in the native definition is used as the repository mapping without extra per-run approval.",
+				"Requested model/effort is distinct from confirmed model/effort, which is recorded only after dispatch when metadata confirms it."
+			],
+			"skill_type": "technique"
 		}
 	]
 }

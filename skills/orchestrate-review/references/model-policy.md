@@ -10,9 +10,12 @@ review_models:
 ```
 
 Without mappings, choose exposed fast/economical and complex-reasoning models.
-Never guess IDs/availability or silently replace an unavailable explicit mapping.
-If controls or a suitable mapping are absent, disclose inherited/unknown execution
-and use only an authorized fallback.
+When a native code-reviewer definition configures a concrete model, use it as the
+repository mapping without extra per-run approval; `auto`, `inherit`, or an omitted
+model does not count as configured (disclose inherited/unknown instead). Never guess
+IDs/availability or silently replace an unavailable explicit mapping. If controls or a
+suitable mapping are absent, disclose inherited/unknown execution and use only an
+authorized fallback.
 
 | Task                                              | Profile / preferred effort |
 | ------------------------------------------------- | -------------------------- |
@@ -26,6 +29,7 @@ schema constraints on history and overrides; supply a self-contained envelope wh
 history cannot be inherited. Unsupported effort uses a supported default with
 disclosure, never invalid retries. Avoid maximal effort by default.
 
-Record profile, requested model/effort and fallback. Claim verified execution only
-when metadata confirms it. Escalation follows SKILL.md; missing evidence and zero
-findings are not reasons to repeat a review with strong.
+Record profile, requested model/effort and fallback at dispatch; record confirmed
+model/effort in the final report. Claim verified execution only when metadata confirms
+it. Escalation follows SKILL.md; missing evidence and zero findings are not reasons to
+repeat a review with strong.
