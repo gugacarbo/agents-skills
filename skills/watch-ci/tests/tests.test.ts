@@ -61,6 +61,8 @@ case "$1 $2" in
 		fi
 		jq -c "$(jq_filter "$@")" "$D/runs.$(cat "$D/cur")" ;;
 	*/status*) jq -c "$(jq_filter "$@")" "$D/status.$(cat "$D/cur")" ;;
+	*/commits/*)
+		echo "{\\"commit\\":{\\"committer\\":{\\"date\\":\\"$(cat "$D/head_date" 2>/dev/null || echo 2026-01-01T00:00:00Z)\\"}}}" | jq -r "$(jq_filter "$@")" ;;
 	*/actions/jobs/*/logs)
 		id=\${4#*/actions/jobs/}; id=\${id%/logs}
 		[[ -e $D/log.$id ]] || { echo "HTTP 404: Not Found" >&2; exit 1; }
@@ -84,6 +86,7 @@ const setup = (
 		apiFail?: boolean;
 		prFailAfter?: number;
 		cyclePolls?: boolean;
+		headDate?: string;
 	} = {},
 ) => {
 	const dir = mkdtempSync(join(tmpdir(), "watch-ci-"));
@@ -96,6 +99,7 @@ const setup = (
 	if (opts.prFailAfter !== undefined)
 		writeFileSync(join(dir, "pr_fail_after"), String(opts.prFailAfter));
 	if (opts.cyclePolls) writeFileSync(join(dir, "cycle_polls"), "");
+	if (opts.headDate) writeFileSync(join(dir, "head_date"), opts.headDate);
 	polls.forEach((poll, index) => {
 		const runs = (poll.runs ?? []).map((run) => ({
 			name: run.name,
@@ -427,6 +431,20 @@ describe("pinning, timeouts and errors", () => {
 		const { code, lines } = watch(dir, "--startup", "0");
 		expect(code).toBe(3);
 		expect(lines).toContain("RESULT\tno-checks");
+	});
+
+	test("a snapshot of an old head with no checks exits 3", () => {
+		const dir = setup([{}]);
+		const { code, lines } = watch(dir, "--timeout", "0");
+		expect(code).toBe(3);
+		expect(lines).toContain("RESULT\tno-checks");
+	});
+
+	test("a snapshot of a fresh head with no checks is a timeout", () => {
+		const dir = setup([{}], { headDate: new Date().toISOString() });
+		const { code, lines } = watch(dir, "--timeout", "0");
+		expect(code).toBe(2);
+		expect(lines).toContain("RESULT\ttimeout");
 	});
 
 	test("an API failure in a snapshot is an error, not a timeout", () => {

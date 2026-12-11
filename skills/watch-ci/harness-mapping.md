@@ -6,10 +6,11 @@ describes. Never claim a capability the harness lacks.
 
 | Harness capability                                                          | How to wait for CI                                                                                                                                                                          |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Native PR/CI monitor (tool or system instruction)                           | Use it and follow its rules. Do not run the script.                                                                                                                                         |
+| Native PR/CI monitor (tool or system instruction)                           | Use it and follow its rules. Do not run the script. A settings toggle (auto-fix, auto-merge) is not one.                                                                                    |
 | Background command with a notification when it exits                        | Default. Start the script in the background with notify-on-exit (for example `notify_on_exit`, or Claude Code `Bash` with `run_in_background`). Read its output once, after the exit event. |
 | Streaming monitor that turns each output line into an event, with an expiry | Only when the user wants each failure as it lands and CI is expected to end before the expiry. See [Streaming monitors](#streaming-monitors).                                               |
 | Background command without exit notification                                | Do not arm a watcher. Take the snapshot, report what is pending and say the result will not arrive by itself.                                                                               |
+| Run that ends by handing back to a caller (subagent, delegated task)        | Do not arm a watcher. Return the snapshot with the pinned SHA and pending checks; the caller arms it.                                                                                       |
 | No background commands                                                      | Same as above. A foreground wait over a few minutes blocks the session; run it only if the user asks to wait in the foreground.                                                             |
 
 ## Streaming monitors

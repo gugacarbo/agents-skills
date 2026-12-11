@@ -15,7 +15,14 @@ context and model calls while nothing changes.
 - **Native monitoring first.** If the harness provides native PR/CI monitoring
   (a tool or system instruction that watches a PR and wakes you on CI events),
   use it and follow its rules instead of Protocol steps 1–3; never run the
-  script beside it. Triage and Report still apply to what it delivers.
+  script beside it. Triage and Report still apply to what it delivers. It is
+  native only if CI results reach you as events without you running anything;
+  a tool that only toggles settings (auto-fix, auto-merge, archive) is not a
+  monitor and is no reason to skip the script.
+- **Subagents do not arm watchers.** If your run ends by handing back to a
+  caller (subagent, delegated task), the wake event would reach nobody: take
+  the step 1 snapshot, return its result with the pinned SHA and pending
+  checks, and let the caller arm the watcher.
 - Watch only CI the user asked you to follow, or CI of a PR a skill the user
   invoked has just published. Watching never authorizes a push, rerun, merge or
   comment by itself.
@@ -32,7 +39,9 @@ context and model calls while nothing changes.
 1. **Snapshot once.** Run the script in the foreground with the PR number or
    URL and `--timeout 0`. Exit `0` or `1`: CI already finished, go to step 4.
    Exit `3`: report the cause and do not arm a watcher. Exit `2`: keep any
-   `FAIL` lines for the report and continue.
+   `FAIL` lines for the report and continue; with no `PENDING` lines the
+   checks of a fresh head have not registered yet, and the watcher's startup
+   window decides whether any appear.
 2. **Arm one watcher.** Start the script in the background with the same PR,
    `--expected-sha <SHA from step 1>`, and the harness's notify-on-exit option.
    The expected SHA prevents a push between snapshot and watcher from silently

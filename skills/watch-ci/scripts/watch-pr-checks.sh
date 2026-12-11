@@ -23,7 +23,8 @@ A verdict needs two consecutive identical snapshots with nothing pending, so
 checks that register late are not missed. In watcher mode, one extra poll is
 allowed past --timeout for that confirmation; after that, the deadline wins
 even if the complete set keeps changing. A snapshot (--timeout 0) collects
-exactly once.
+exactly once; with no checks it reports no-checks only when the head commit is
+older than --startup (checks may still register), else timeout.
 
 Output lines (tab-separated):
   WATCH    pr=<url> sha=<head sha>
@@ -166,6 +167,14 @@ finish() { # $1=result $2=exit code
   exit "$2"
 }
 
+head_age() { # seconds since the pinned head was committed; 0 when unknown
+  local age
+  age=$(gh api --hostname "$host" "repos/$repo/commits/$sha" \
+    --jq '.commit.committer.date | fromdateiso8601 | now - . | floor' \
+    < /dev/null 2> "$err_file")
+  [[ $age =~ ^[0-9]+$ ]] && echo "$age" || echo 0
+}
+
 show_log() { # $1=check link; only GitHub Actions job links carry a log
   ((log_lines > 0)) || return 0
   [[ $1 =~ /actions/runs/[0-9]+/job/([0-9]+) ]] || return 0
@@ -222,6 +231,9 @@ while :; do
 
   if (($(jq length <<< "$json") == 0)); then
     ((elapsed >= startup)) && finish no-checks 3
+    # A snapshot cannot wait for late checks: a head older than the startup
+    # window that still has none will not get any.
+    ((timeout == 0 && $(head_age) >= startup)) && finish no-checks 3
     ((elapsed >= timeout)) && finish timeout 2
     sleep "$interval"
     continue
