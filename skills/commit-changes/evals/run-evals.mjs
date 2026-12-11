@@ -2,12 +2,14 @@
 
 import { spawn } from "node:child_process";
 import { promises as fs } from "node:fs";
+import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const evalDir = path.dirname(fileURLToPath(import.meta.url));
 const defaultSkill = path.resolve(evalDir, "..");
-const authSource = "/home/gustavo/.codex/auth.json";
+const authSource =
+	process.env.CODEX_AUTH_PATH ?? path.join(homedir(), ".codex", "auth.json");
 
 function parseArgs(argv) {
 	const options = {

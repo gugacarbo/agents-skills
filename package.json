@@ -5,6 +5,7 @@
 	"scripts": {
 		"dev": "sh src/dev.sh",
 		"build": "bun run build:skills && sh src/build.sh",
+		"deploy": "AGENTS_SKILLS_BUILD_DEPLOY=1 bun run build",
 		"build:skills": "bun run --parallel --if-present --filter '*' build",
 		"test": "bun run --parallel test:root test:skills",
 		"test:root": "bun test src/tests",
@@ -21,7 +22,8 @@
 		"verify": "bash scripts/verify",
 		"prepare": "husky",
 		"lint-staged": "lint-staged",
-		"skills-check": "python3 ./scripts/skills-check"
+		"skills-check": "python3 ./scripts/skills-check",
+		"new-skill": "python3 ./scripts/new-skill"
 	},
 	"keywords": [],
 	"author": "",

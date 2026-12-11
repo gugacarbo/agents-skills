@@ -201,7 +201,7 @@ corroboration; never auto-escalate the model or repeat completed investigation.
 
 A unit gets its own worktree if and only if it runs in a parallel wave;
 sequential units share the integration worktree. When a wave qualifies, read
-[`parallel-waves.md`](parallel-waves.md) for setup, integration, conflict
+[`parallel-waves.md`](references/parallel-waves.md) for setup, integration, conflict
 fallback, and cleanup. Sequential runs never need it.
 
 ## 4. Dispatch implementers
@@ -215,10 +215,10 @@ workspace/model, unavailable context or evidenced confusion. Never reuse an
 implementer as its independent reviewer. Do not resume one writer concurrently.
 
 When the harness exposes native agent definitions (such as a `spawn_subagent`
-tool), read [`harness-mapping.md`](harness-mapping.md) to map roles and combine
+tool), read [`harness-mapping.md`](references/harness-mapping.md) to map roles and combine
 tool restrictions with the textual execution boundaries.
 
-Use [`implementer-prompt.md`](implementer-prompt.md) as the compact contract,
+Use [`implementer-prompt.md`](references/implementer-prompt.md) as the compact contract,
 with the approved `implement` model and effort. Include the execution-boundary
 block in every initial, replacement and correction prompt; do not rely on parent
 history being inherited. Keep it on resumed tasks and correction rounds.
@@ -245,7 +245,7 @@ Handle the reported status:
 - **NEEDS_CONTEXT** — answer from the plan, spec, or repository and resume the
   same implementer. If the controller cannot answer it, treat it as BLOCKED. A
   parallel unit that needs to write outside its write set leaves the wave
-  instead (see [`parallel-waves.md`](parallel-waves.md)).
+  instead (see [`parallel-waves.md`](references/parallel-waves.md)).
 - **BLOCKED** — record a blocker for the unit. Units that do not depend on it
   continue; dependent units stop.
 
@@ -277,7 +277,7 @@ not change the risk-based unit selection or implicitly request more reviews.
 Disclose omitted coverage in preflight and the final report; do not replace it
 with unrequested individual reviews.
 
-Use [`generic-reviewer-prompt.md`](generic-reviewer-prompt.md) for unit and
+Use [`generic-reviewer-prompt.md`](references/generic-reviewer-prompt.md) for unit and
 final reviews by default. Use `orchestrate-review` only when the user's request
 explicitly asks for it or for a full code review.
 

@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""
+new-skill — cria o esqueleto padrão de uma skill em skills/<nome>/.
+
+Uso:
+  scripts/new-skill <nome> --description "Use when ..." [--with-tests] [--root .]
+
+O layout segue docs/specs/skill-layout.md: SKILL.md na raiz, material sob
+demanda em references/, executáveis em scripts/ e tooling privado (package.json,
+tests/, evals/, dev/) que o build remove do artefato publicado.
+"""
+import argparse, json, re, sys
+from pathlib import Path
+
+NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+MAX_NAME, MAX_DESCRIPTION = 64, 1024
+
+SKILL_TEMPLATE = """---
+name: {name}
+description: {description}
+---
+
+# {title}
+
+<!-- What this skill does and when it applies, in one or two sentences. -->
+
+## Workflow
+
+1. <!-- First step. -->
+
+<!-- Put long or conditional material in references/ and link it from here. -->
+"""
+
+TEST_TEMPLATE = """import {{ describe, expect, test }} from "bun:test";
+import {{ readFileSync }} from "node:fs";
+import {{ resolve }} from "node:path";
+
+const skillRoot = resolve(import.meta.dir, "..");
+const skill = readFileSync(resolve(skillRoot, "SKILL.md"), "utf8");
+
+describe("{name}", () => {{
+	test("declares its name in the frontmatter", () => {{
+		expect(skill).toContain("name: {name}");
+	}});
+}});
+"""
+
+
+def fail(message):
+    print(f"[ERROR] {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Cria o esqueleto de uma skill")
+    ap.add_argument("name", help="nome kebab-case, igual ao diretório")
+    ap.add_argument("--description", required=True,
+                    help="descrição em inglês: o que faz e quando usar")
+    ap.add_argument("--with-tests", action="store_true",
+                    help="cria package.json privado e tests/tests.test.ts")
+    ap.add_argument("--root", default=".")
+    args = ap.parse_args()
+
+    name, description = args.name, " ".join(args.description.split())
+    if not NAME_RE.match(name) or len(name) > MAX_NAME:
+        fail(f"nome deve ser kebab-case com até {MAX_NAME} caracteres")
+    if not description or len(description) > MAX_DESCRIPTION:
+        fail(f"description deve ter entre 1 e {MAX_DESCRIPTION} caracteres")
+
+    skill_dir = Path(args.root) / "skills" / name
+    if skill_dir.exists():
+        fail(f"{skill_dir} já existe")
+
+    skill_dir.mkdir(parents=True)
+    title = name.replace("-", " ").capitalize()
+    (skill_dir / "SKILL.md").write_text(SKILL_TEMPLATE.format(
+        name=name, description=json.dumps(description, ensure_ascii=False),
+        title=title), encoding="utf-8")
+
+    if args.with_tests:
+        (skill_dir / "tests").mkdir()
+        (skill_dir / "tests" / "tests.test.ts").write_text(
+            TEST_TEMPLATE.format(name=name), encoding="utf-8")
+        package = {
+            "name": f"@gugacarbo/skill-{name}",
+            "version": "0.0.0",
+            "private": True,
+            "description": f"Development tooling for the {name} skill.",
+            "scripts": {"test": "bun test tests/tests.test.ts"},
+        }
+        (skill_dir / "package.json").write_text(
+            json.dumps(package, indent="\t") + "\n", encoding="utf-8")
+
+    print(f"[OK] Skill criada em {skill_dir}")
+    if args.with_tests:
+        print("[OK] Rode `bun install` para registrar o package no workspace")
+    print("Próximo passo: escreva o workflow e rode `bun run skills-check`.")
+
+
+if __name__ == "__main__":
+    main()

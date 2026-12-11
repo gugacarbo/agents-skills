@@ -11,7 +11,8 @@ SKILLS_REPO_ROOT=$(
 SKILLS_SOURCE_DIR=$SKILLS_REPO_ROOT/skills
 BUILD_OUTPUT_DIR=${AGENTS_SKILLS_BUILD_OUTPUT:-$SKILLS_REPO_ROOT/dist/skills}
 BUILD_TARGET_DIR=${AGENTS_SKILLS_BUILD_TARGET:-$HOME/.agents/skills}
-BUILD_DEPLOY=${AGENTS_SKILLS_BUILD_DEPLOY:-1}
+# Deploy é opt-in: substituir o destino apaga skills de outras origens.
+BUILD_DEPLOY=${AGENTS_SKILLS_BUILD_DEPLOY:-0}
 
 die() {
   printf '[ERROR] %s\n' "$*" >&2

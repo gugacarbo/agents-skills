@@ -1,6 +1,6 @@
 ---
 name: brainstorm
-description: "Resolve decisões materiais de intenção, trade-off, sucesso ou escopo que não são descobríveis no repositório, com suporte a companheiro visual efêmero no browser para mockups e diagramas. Use quando o usuário invoca /brainstorm ou quando uma decisão pré-issue precisa de clarificação interativa."
+description: "Resolves material decisions about intent, trade-offs, success criteria, or scope that cannot be discovered from the repository, with an ephemeral in-browser visual companion for mockups and diagrams. Use when the user invokes /brainstorm or when a pre-issue decision needs interactive clarification."
 ---
 
 # Brainstorm

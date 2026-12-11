@@ -1,6 +1,6 @@
 # Parallel Waves
 
-Read this only when a wave passed every condition in `SKILL.md` section 3.
+Read this only when a wave passed every condition in [`SKILL.md`](../SKILL.md) section 3.
 Sequential units never need it.
 
 ## Setup
@@ -31,7 +31,7 @@ Do not switch into a unit worktree to fix a conflict on the controller's behalf.
 
 ## Per-unit completion
 
-Each unit goes through `SKILL.md` section 5 (evidence check, review when its
+Each unit goes through [`SKILL.md`](../SKILL.md) section 5 (evidence check, review when its
 risk requires it, correction rounds) inside its own worktree before it is
 integrated.
 

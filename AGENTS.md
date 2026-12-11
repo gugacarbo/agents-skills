@@ -26,11 +26,12 @@ Scripts de build/teste usam Bash, Python e Node conforme a skill.
 
 ## Artefatos publicados
 
-- `dist/` e um artefato gerado, versionado para que o instalador remoto tenha
-  skills prontas. Não o leia, pesquise, edite ou use como fonte, salvo pedido
-  explícito do usuário.
-- A fonte de verdade é `skills/*`. Gere `dist/` somente por `bun run build`; o
-  hook de pre-push versiona automaticamente o resultado gerado.
+- `dist/` é saída local de build, ignorada pelo Git. Não a leia, pesquise,
+  edite ou use como fonte, salvo pedido explícito do usuário.
+- A fonte de verdade é `skills/*`. O CI (`release.yml`) gera e publica
+  `agents-skills.tar.gz` como GitHub Release a cada push na `main`.
+- Layout de skill, frontmatter e o que é publicado:
+  `docs/specs/0001-skill-layout.md`. Crie skills com `bun run new-skill`.
 
 ## Infra & ambientes
 
@@ -43,7 +44,8 @@ Scripts de build/teste usam Bash, Python e Node conforme a skill.
 ```bash
 bun install
 bun run test
-bun run build
+bun run build    # só gera dist/skills/
+bun run deploy   # gera e SUBSTITUI ~/.agents/skills inteiro
 ```
 
 ## Como validar (DoD global do repo)
@@ -51,7 +53,8 @@ bun run build
 ```bash
 bun run test            # exit 0
 bun run build           # artefatos publicados válidos
-bun run skills-check    # relações e arquivos publicados das skills válidos
+bun run skills-check    # grafo, frontmatter e nomes reservados das skills
+bun run verify          # gate completo; o CI roda em cada PR
 ```
 
 ## Como fazer deploy
@@ -67,7 +70,6 @@ bun run skills-check    # relações e arquivos publicados das skills válidos
 <!-- Conhecimento NÃO-INFERÍVEL que já custou tentativas falhas. Todo gotcha
      descoberto pelo agente DEVE ser registrado aqui. -->
 
--
 - `package.json` dentro de `skills/*` é tooling privado: o build remove manifests,
   locks e diretórios de desenvolvimento antes de copiar para `dist/`.
 - O hook `scripts/pre-commit` usa `scripts/shared.sh`; não mover o arquivo sem
@@ -79,9 +81,11 @@ bun run skills-check    # relações e arquivos publicados das skills válidos
   Jest/Vitest detectável. O `scripts/pre-commit` seleciona testes por escopo:
   runtime raiz roda `bun run test`, e mudanças em uma skill rodam somente o teste
   daquela skill.
-- O commit automático de `dist/` no pre-push define
-  `AGENTS_SKILLS_GENERATED_ARTIFACT_COMMIT=1`; o pre-commit então não repete
-  checks que o `bun run verify` já concluiu antes de gerar o artefato.
+- O build remove diretórios chamados `build`, `logs`, `tests`, `dev`, `evals`
+  etc. em qualquer nível; o `skills-check` falha (código 32) se algum aparecer
+  fora da raiz da skill.
+- `cspell` usa `useGitignore`; num worktree dentro de `.claude/` (ignorado) ele
+  checa 0 arquivos e sai 1. Rode o spellcheck num checkout fora de `.claude/`.
 - `skills/brainstorm/package.json` aponta para `tests/tests.test.ts`
   conforme a convenção das suítes de teste.
 - `skills/*/evals` é tooling privado de avaliação: o build remove o diretório;
@@ -90,8 +94,7 @@ bun run skills-check    # relações e arquivos publicados das skills válidos
 
 - Em build temporário, aponte `AGENTS_SKILLS_BUILD_OUTPUT` para um caminho
   terminado em `/skills`. Nomes de saída como `build` são removidos pela
-  limpeza do próprio build. Use `AGENTS_SKILLS_BUILD_DEPLOY=0` para validar
-  sem atualizar a instalação local.
+  limpeza do próprio build. O deploy é opt-in (`AGENTS_SKILLS_BUILD_DEPLOY=1`).
 
 - Evals de orquestração devem somar a telemetria do controlador e dos
   descendentes; tempo de gravação de artefatos não mede execução. Preserve
@@ -108,5 +111,5 @@ bun run skills-check    # relações e arquivos publicados das skills válidos
 
 ## Mapa de docs
 
-- Decisões: `docs/adr/` · Comportamento: `docs/specs/` (READMEs GERADOS — não editar)
+- Comportamento: `docs/specs/` (READMEs GERADOS — não editar) · Histórico não normativo: `docs/archive/`
 - Validar: `scripts/docs-check` · Regenerar índices: `scripts/docs-check --emit-index`
