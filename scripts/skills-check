@@ -60,6 +60,11 @@ BUILD_STRIPPED_DIRS = {"node_modules", "evals", ".pnpm-store", "build", "out",
                        "__pycache__", ".turbo", ".code-flow", "dev", "test",
                        "tests", "__test__", "__tests__"}
 PRIVATE_ROOT_DIRS = {"dev", "tests", "evals", "node_modules"}
+# Artefatos gerados localmente (ex.: __pycache__ criado por `bun run test`
+# antes do skills-check no release). Não são fonte versionada nem conteúdo
+# que alguém colocou na skill: o build os remove em silêncio, então não são
+# erro de metadado. BUILD_STRIPPED_DIRS continua valendo para os demais.
+GENERATED_DIRS = {"__pycache__", ".mypy_cache", ".pytest_cache", ".ruff_cache", ".tox"}
 
 CODE_BLOCK_RE = re.compile(r"```[A-Za-z0-9_-]*\s*\n(.*?)\n```", re.S)
 MD_LINK_RE = re.compile(r"\[(?P<text>[^\]]*)\]\((?P<url>[^)]+)\)")
@@ -431,6 +436,9 @@ def check_metadata(root):
             here = Path(dirpath)
             for d in list(dirnames):
                 if here == skill_dir and d in PRIVATE_ROOT_DIRS:
+                    dirnames.remove(d)
+                    continue
+                if d in GENERATED_DIRS:
                     dirnames.remove(d)
                     continue
                 if d in BUILD_STRIPPED_DIRS:

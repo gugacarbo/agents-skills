@@ -79,4 +79,26 @@ describe("skill authoring tooling", () => {
 			cleanup(root);
 		}
 	});
+
+	test("skills-check ignores generated __pycache__ directories", () => {
+		const root = makeTempDir("skills-check-pycache-test");
+		try {
+			const skill = join(root, "skills", "sample");
+			write(
+				join(skill, "SKILL.md"),
+				"---\nname: sample\ndescription: Use when testing generated caches.\n---\n\nSee [tool](eval-viewer/tool.py).\n",
+			);
+			write(join(skill, "eval-viewer", "tool.py"), "print('ok')\n");
+			write(
+				join(skill, "eval-viewer", "__pycache__", "tool.cpython-312.pyc"),
+				"bytecode\n",
+			);
+
+			const result = run(["python3", skillsCheck, "--root", root]);
+			expect(result.exitCode).toBe(0);
+			expect(result.stdout).not.toContain("__pycache__");
+		} finally {
+			cleanup(root);
+		}
+	});
 });
