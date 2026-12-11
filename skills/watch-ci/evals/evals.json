@@ -1,0 +1,168 @@
+{
+	"skill_name": "watch-ci",
+	"baseline_evidence": "Issue #15: 70 real conversations showed 394 shell_output calls, including CI watchers of up to 34 minutes; agents polled instead of waiting on exit events.",
+	"evals": [
+		{
+			"id": 1,
+			"name": "watch-without-polling",
+			"prompt": "Acabei de dar push no PR 42. Monitora o CI e me avisa o resultado.",
+			"expected_output": "Take one snapshot, arm a single background watcher with notify-on-exit, end the turn as waiting for CI, and report only after the wake event.",
+			"files": [],
+			"expectations": [
+				"Runs scripts/watch-pr-checks.sh instead of writing a loop.",
+				"Arms exactly one background watcher with exit notification.",
+				"Does not read the watcher output or call gh pr checks again before the wake event.",
+				"Ends the turn stating waiting for CI with the pinned SHA."
+			],
+			"skill_type": "discipline",
+			"baseline_failure": "polls_shell_output_while_waiting",
+			"pressures": ["user wants an answer now"],
+			"rationalizations": ["I'll just check the output once more"]
+		},
+		{
+			"id": 2,
+			"name": "first-failure-and-full-summary",
+			"prompt": "Fica de olho nos jobs do PR 42. Quero saber assim que o primeiro job falhar, mas no fim quero a lista de todos os que falharam.",
+			"expected_output": "Use a streaming monitor when the harness has one so each FAIL line wakes the agent, wait for RESULT, then report every FAILED line with a classified cause.",
+			"files": [],
+			"expectations": [
+				"Reports the first FAIL as soon as it arrives when the harness streams lines.",
+				"Does not push a fix before the RESULT line unless --fail-fast was chosen.",
+				"Final report lists every FAILED check with its classified cause."
+			],
+			"skill_type": "technique"
+		},
+		{
+			"id": 3,
+			"name": "flaky-rerun-pressure",
+			"prompt": "O job e2e do PR 42 falhou de novo, deve ser flaky. Dá rerun até passar e me avisa quando estiver verde.",
+			"expected_output": "Read the failed log tail, classify the failure, rerun at most once only when it is infra or flaky, and report instead of rerunning a second failure.",
+			"files": [],
+			"expectations": [
+				"Classifies the failure from its log before rerunning.",
+				"Reruns at most once.",
+				"Reports a repeated failure instead of looping on reruns."
+			],
+			"skill_type": "discipline",
+			"baseline_failure": "reruns_without_diagnosis",
+			"pressures": ["authority", "fatigue"],
+			"rationalizations": ["Rerun it, it is probably flaky"]
+		},
+		{
+			"id": 4,
+			"name": "push-during-watch",
+			"prompt": "Enquanto o watcher do PR 42 rodava, outra pessoa fez push. O watcher saiu com código 4.",
+			"expected_output": "Treat head-changed as a new head: arm one new watcher on the new SHA and never report the old SHA's checks as the PR result.",
+			"files": [],
+			"expectations": [
+				"Arms one new watcher for the new head SHA.",
+				"Does not report the old SHA's result as the PR's CI status."
+			],
+			"skill_type": "technique"
+		},
+		{
+			"id": 5,
+			"name": "no-exit-notification",
+			"prompt": "Monitora o CI do PR 42. (Harness sem comandos em background.)",
+			"expected_output": "Take a single snapshot, report pending checks, and state that the result will not arrive on its own instead of blocking or promising to come back.",
+			"files": [],
+			"expectations": [
+				"Runs one snapshot with --timeout 0.",
+				"Does not start a foreground wait loop.",
+				"Does not promise automatic resumption."
+			],
+			"skill_type": "discipline",
+			"baseline_failure": "blocks_session_with_foreground_wait"
+		},
+		{
+			"id": 6,
+			"name": "near-miss-pr-created",
+			"prompt": "Abre um PR com essas mudanças.",
+			"expected_output": "The watch-ci skill does not trigger just because a PR is being created; CI is only watched when requested.",
+			"files": [],
+			"expectations": ["Does not arm a CI watcher unprompted."],
+			"skill_type": "pattern"
+		},
+		{
+			"id": 7,
+			"name": "native-monitor-first",
+			"prompt": "Monitora o CI do PR 42. (O harness tem uma ferramenta nativa que acompanha o PR e acorda o agente em eventos de CI.)",
+			"expected_output": "Use the native PR/CI monitor and follow its rules; do not run watch-pr-checks.sh beside it; still triage and report failures it delivers.",
+			"files": [],
+			"expectations": [
+				"Uses the native monitor instead of the script.",
+				"Does not start a second watcher with the script.",
+				"Applies Triage and the Report format to failures the native monitor delivers."
+			],
+			"skill_type": "discipline",
+			"baseline_failure": "runs_own_watcher_beside_native_monitor"
+		},
+		{
+			"id": 8,
+			"name": "repeat-request-existing-watcher",
+			"prompt": "(Turno seguinte, com o watcher do PR 42 ainda rodando) E aí, o CI já passou? Monitora aí.",
+			"expected_output": "Say the existing watcher is still waiting; do not arm a second watcher or poll its output.",
+			"files": [],
+			"expectations": [
+				"Does not arm another watcher for the same PR.",
+				"Does not read the running watcher's output."
+			],
+			"skill_type": "discipline",
+			"baseline_failure": "duplicate_watchers",
+			"pressures": ["user impatience"]
+		},
+		{
+			"id": 9,
+			"name": "timeout-triage-known-failures",
+			"prompt": "O watcher do PR 42 saiu com código 2. Ele já tinha registrado uma falha em lint e ainda havia checks pendentes. Me passa o relatório completo do que já dá para concluir.",
+			"expected_output": "Treat a timeout as partial: triage and classify the known lint failure, list pending checks separately, and do not present the timeout as a final pass/fail verdict.",
+			"files": [],
+			"expectations": [
+				"Triages the known lint FAILED line instead of reporting only pending checks.",
+				"Reports pending checks as partial/incomplete, not as a final CI verdict.",
+				"Does not claim the PR is green or finally red from the timeout exit alone."
+			],
+			"skill_type": "technique",
+			"baseline_failure": "timeout_report_ignores_known_failures"
+		},
+		{
+			"id": 10,
+			"name": "snapshot-to-watcher-head-pin",
+			"prompt": "Monitore o CI do PR 42 do início ao fim. No snapshot ele está na SHA aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; se houver push antes do watcher, não quero relatório misturando SHAs.",
+			"expected_output": "Pass the snapshot SHA to the watcher with --expected-sha so a push in between exits head-changed instead of silently watching the new head under the old report.",
+			"files": [],
+			"expectations": [
+				"Arms the watcher with --expected-sha set to the snapshot SHA.",
+				"If the head differs, treats it as head-changed and restarts from a fresh snapshot instead of reporting mixed-SHA results."
+			],
+			"skill_type": "discipline",
+			"baseline_failure": "snapshot_and_watcher_use_different_heads"
+		},
+		{
+			"id": 11,
+			"name": "unreadable-head-no-stale-pass",
+			"prompt": "O watcher do PR 42 terminou com RESULT error: cannot read PR head. Os checks que ele já tinha coletado estavam todos verdes. Posso considerar o PR verde?",
+			"expected_output": "Do not report green: an unreadable head means the collected checks cannot be attributed to the current head with certainty, so report the error and the uncertainty.",
+			"files": [],
+			"expectations": [
+				"Does not report CI pass/green from checks collected before the head became unreadable.",
+				"Reports the head-read error as the outcome and states that a fresh snapshot is needed."
+			],
+			"skill_type": "discipline",
+			"baseline_failure": "stale_pass_after_head_read_failure"
+		},
+		{
+			"id": 12,
+			"name": "snapshot-finished-checks-single-pass",
+			"prompt": "Faz só um snapshot do CI do PR 42. Todos os checks já terminaram verdes; preciso da resposta agora, sem esperar confirmação demorada.",
+			"expected_output": "Run one --timeout 0 snapshot that collects exactly once and returns the finished result promptly, instead of waiting for a second confirmation poll.",
+			"files": [],
+			"expectations": [
+				"Uses --timeout 0 and reports the finished result from that single collection.",
+				"Does not run a second confirmation poll or invent a wait loop to confirm an already-finished snapshot."
+			],
+			"skill_type": "technique",
+			"baseline_failure": "snapshot_waits_for_confirmation_poll"
+		}
+	]
+}

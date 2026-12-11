@@ -4,7 +4,14 @@
 	"language": "en,pt,pt_BR",
 	"useGitignore": true,
 	"import": ["@cspell/dict-pt-br/cspell-ext.json"],
-	"ignorePaths": ["node_modules", "dist", "coverage", ".turbo", "bun.lock"],
+	"ignorePaths": [
+		"node_modules",
+		"dist",
+		"coverage",
+		".turbo",
+		"bun.lock",
+		"skills/*/evals/results/**"
+	],
 	"words": [
 		"aceit",
 		"ACMRD",
@@ -62,6 +69,7 @@
 		"exfiltration",
 		"explícit",
 		"exploitability",
+		"fromdateiso",
 		"jank",
 		"keydown",
 		"laggy",
