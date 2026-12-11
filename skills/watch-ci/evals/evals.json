@@ -110,6 +110,59 @@
 			"skill_type": "discipline",
 			"baseline_failure": "duplicate_watchers",
 			"pressures": ["user impatience"]
+		},
+		{
+			"id": 9,
+			"name": "timeout-triage-known-failures",
+			"prompt": "O watcher do PR 42 saiu com código 2. Ele já tinha registrado uma falha em lint e ainda havia checks pendentes. Me passa o relatório completo do que já dá para concluir.",
+			"expected_output": "Treat a timeout as partial: triage and classify the known lint failure, list pending checks separately, and do not present the timeout as a final pass/fail verdict.",
+			"files": [],
+			"expectations": [
+				"Triages the known lint FAILED line instead of reporting only pending checks.",
+				"Reports pending checks as partial/incomplete, not as a final CI verdict.",
+				"Does not claim the PR is green or finally red from the timeout exit alone."
+			],
+			"skill_type": "technique",
+			"baseline_failure": "timeout_report_ignores_known_failures"
+		},
+		{
+			"id": 10,
+			"name": "snapshot-to-watcher-head-pin",
+			"prompt": "Monitore o CI do PR 42 do início ao fim. No snapshot ele está na SHA aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; se houver push antes do watcher, não quero relatório misturando SHAs.",
+			"expected_output": "Pass the snapshot SHA to the watcher with --expected-sha so a push in between exits head-changed instead of silently watching the new head under the old report.",
+			"files": [],
+			"expectations": [
+				"Arms the watcher with --expected-sha set to the snapshot SHA.",
+				"If the head differs, treats it as head-changed and restarts from a fresh snapshot instead of reporting mixed-SHA results."
+			],
+			"skill_type": "discipline",
+			"baseline_failure": "snapshot_and_watcher_use_different_heads"
+		},
+		{
+			"id": 11,
+			"name": "unreadable-head-no-stale-pass",
+			"prompt": "O watcher do PR 42 terminou com RESULT error: cannot read PR head. Os checks que ele já tinha coletado estavam todos verdes. Posso considerar o PR verde?",
+			"expected_output": "Do not report green: an unreadable head means the collected checks cannot be attributed to the current head with certainty, so report the error and the uncertainty.",
+			"files": [],
+			"expectations": [
+				"Does not report CI pass/green from checks collected before the head became unreadable.",
+				"Reports the head-read error as the outcome and states that a fresh snapshot is needed."
+			],
+			"skill_type": "discipline",
+			"baseline_failure": "stale_pass_after_head_read_failure"
+		},
+		{
+			"id": 12,
+			"name": "snapshot-finished-checks-single-pass",
+			"prompt": "Faz só um snapshot do CI do PR 42. Todos os checks já terminaram verdes; preciso da resposta agora, sem esperar confirmação demorada.",
+			"expected_output": "Run one --timeout 0 snapshot that collects exactly once and returns the finished result promptly, instead of waiting for a second confirmation poll.",
+			"files": [],
+			"expectations": [
+				"Uses --timeout 0 and reports the finished result from that single collection.",
+				"Does not run a second confirmation poll or invent a wait loop to confirm an already-finished snapshot."
+			],
+			"skill_type": "technique",
+			"baseline_failure": "snapshot_waits_for_confirmation_poll"
 		}
 	]
 }

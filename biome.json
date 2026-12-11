@@ -6,7 +6,13 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"includes": ["**", "!!**/.claude", "!!**/dist", "!docs/index.json"]
+		"includes": [
+			"**",
+			"!!**/.claude",
+			"!!**/dist",
+			"!!**/evals/results",
+			"!docs/index.json"
+		]
 	},
 	"formatter": {
 		"enabled": true,

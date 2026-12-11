@@ -17,10 +17,13 @@ Usage: watch-pr-checks.sh PR [options]
   --startup S      seconds to wait for the first checks to appear (default 180)
   --log-lines N    log lines shown per failing Actions job (default 40)
   --fail-fast      exit at the first failure instead of waiting for all checks
+  --expected-sha S require this exact head SHA; exit 4 if the PR head differs
 
 A verdict needs two consecutive identical snapshots with nothing pending, so
-checks that register late are not missed. When everything already finished,
-a snapshot (--timeout 0) waits one --interval for that confirmation.
+checks that register late are not missed. In watcher mode, one extra poll is
+allowed past --timeout for that confirmation; after that, the deadline wins
+even if the complete set keeps changing. A snapshot (--timeout 0) collects
+exactly once.
 
 Output lines (tab-separated):
   WATCH    pr=<url> sha=<head sha>
@@ -40,7 +43,7 @@ die() {
   exit 3
 }
 
-pr="" interval=20 timeout=1800 startup=180 log_lines=40 fail_fast=0
+pr="" interval=20 timeout=1800 startup=180 log_lines=40 fail_fast=0 expected_sha=""
 while (($#)); do
   case $1 in
     --interval | --timeout | --startup | --log-lines)
@@ -52,6 +55,12 @@ while (($#)); do
         --startup) startup=$2 ;;
         --log-lines) log_lines=$2 ;;
       esac
+      shift 2
+      ;;
+    --expected-sha)
+      (($# >= 2)) || die "$1 needs a value"
+      [[ $2 =~ ^[0-9a-fA-F]{7,64}$ ]] || die "$1 needs a hex SHA"
+      expected_sha=$2
       shift 2
       ;;
     --fail-fast)
@@ -89,6 +98,11 @@ read -r sha url <<< "$(pr_head)"
   || die "unexpected PR URL $url"
 host=${BASH_REMATCH[1]} repo=${BASH_REMATCH[2]}
 pr=$url # pin: a branch switch in the checkout must not change the PR
+if [[ -n $expected_sha && $expected_sha != "$sha" ]]; then
+  printf 'HEAD_CHANGED\t%s\t%s\n' "$expected_sha" "$sha"
+  printf 'RESULT\thead-changed\n'
+  exit 4
+fi
 printf 'WATCH\tpr=%s\tsha=%s\n' "$url" "$sha"
 
 # Normalize check runs and commit statuses of the pinned SHA to
@@ -118,7 +132,7 @@ snapshot() {
   runs=$(gh api --hostname "$host" --paginate \
     "repos/$repo/commits/$sha/check-runs?per_page=100" \
     --jq "$runs_jq" 2> "$err_file") || return 1
-  statuses=$(gh api --hostname "$host" \
+  statuses=$(gh api --hostname "$host" --paginate \
     "repos/$repo/commits/$sha/status?per_page=100" \
     --jq "$status_jq" 2> "$err_file") || return 1
   printf '%s\n%s\n' "$runs" "$statuses" | jq -s -c "$dedup_jq"
@@ -128,7 +142,22 @@ fail_filter='.[] | select(.bucket == "fail" or .bucket == "cancel")'
 json="[]"
 reported=$'\n'
 
+head_revalidated() {
+  local current_line current
+  current_line=$(pr_head) || return 1
+  read -r current _ <<< "$current_line"
+  [[ -n ${current:-} ]] || return 1
+  if [[ $current != "$sha" ]]; then
+    printf 'HEAD_CHANGED\t%s\t%s\n' "$sha" "$current"
+    printf 'RESULT\thead-changed\n'
+    exit 4
+  fi
+}
+
 finish() { # $1=result $2=exit code
+  if [[ $1 == pass || $1 == fail ]]; then
+    head_revalidated || die "cannot read PR head: $(last_error)"
+  fi
   printf 'RESULT\t%s\n' "$1"
   if [[ $1 != head-changed ]]; then
     jq -r "$fail_filter | [\"FAILED\", .bucket, .name, .link] | @tsv" <<< "$json"
@@ -155,10 +184,25 @@ show_log() { # $1=check link; only GitHub Actions job links carry a log
 }
 
 start=$SECONDS
-errors=0 seen_ok=0 settled=""
+errors=0 seen_ok=0 settled="" head_errors=0 grace_used=0
 while :; do
-  read -r current _ <<< "$(pr_head)"
-  if [[ -n ${current:-} && $current != "$sha" ]]; then
+  if ! current_line=$(pr_head); then
+    head_errors=$((head_errors + 1))
+    if ((timeout == 0 || head_errors >= 3)); then
+      die "cannot read PR head: $(last_error)"
+    fi
+    if (((SECONDS - start) >= timeout)); then
+      die "cannot read PR head: $(last_error)"
+    fi
+    sleep "$interval"
+    continue
+  fi
+  head_errors=0
+  read -r current _ <<< "$current_line"
+  if [[ -z ${current:-} ]]; then
+    die "cannot read PR head: $(last_error)"
+  fi
+  if [[ $current != "$sha" ]]; then
     printf 'HEAD_CHANGED\t%s\t%s\n' "$sha" "$current"
     finish head-changed 4
   fi
@@ -192,6 +236,16 @@ while :; do
     ((fail_fast)) && finish fail 1
   done < <(jq -r "$fail_filter | [.bucket, .name, .link] | @tsv" <<< "$json")
 
+  if ((timeout == 0)); then
+    # Snapshot mode collects exactly once. A complete set is a verdict; any
+    # pending check is a timeout result for this snapshot.
+    if (($(jq '[.[] | select(.bucket == "pending")] | length' <<< "$json") > 0)); then
+      finish timeout 2
+    fi
+    (($(jq "[$fail_filter] | length" <<< "$json") > 0)) && finish fail 1
+    finish pass 0
+  fi
+
   if (($(jq '[.[] | select(.bucket == "pending")] | length' <<< "$json") == 0)); then
     # Settle: same complete set twice in a row, so late checks are not missed.
     state=$(jq -c '[.[] | [.name, .bucket, .link]] | sort' <<< "$json")
@@ -199,11 +253,14 @@ while :; do
       (($(jq "[$fail_filter] | length" <<< "$json") > 0)) && finish fail 1
       finish pass 0
     fi
+    if ((elapsed >= timeout)); then
+      grace_used && finish timeout 2
+      grace_used=1
+    fi
     settled=$state
   else
     settled=""
+    ((elapsed >= timeout)) && finish timeout 2
   fi
-  # A complete but unconfirmed set gets one more poll even past the timeout.
-  ((elapsed >= timeout)) && [[ -z $settled ]] && finish timeout 2
   sleep "$interval"
 done

@@ -46,13 +46,19 @@ next() { # $1=counter name, $2=max
 jq_filter() { while (($#)); do [[ $1 == --jq ]] && { echo "$2"; return; }; shift; done; }
 case "$1 $2" in
 "pr view")
+	prv=$(cat "$D/headcount.n" 2>/dev/null || echo 0); prv=$((prv + 1)); echo $prv >"$D/headcount.n"
+	if [[ -f "$D/pr_fail_after" ]]; then lim=$(cat "$D/pr_fail_after"); if ((prv > lim)); then echo "HTTP 502: Bad Gateway" >&2; exit 1; fi; fi
 	sha=$(sed -n "$(next sha "$(wc -l <"$D/shas")")p" "$D/shas")
 	echo "$sha ${PR_URL}" ;;
 "api --hostname")
 	[[ -e $D/api_fail ]] && { echo "HTTP 502: Bad Gateway" >&2; exit 1; }
 	case "$*" in
 	*check-runs*)
-		next poll "$(cat "$D/polls")" >"$D/cur"
+		if [[ -e "$D/cycle_polls" ]]; then
+			n=$(cat "$D/poll.n" 2>/dev/null || echo 0); n=$((n % $(cat "$D/polls") + 1)); echo $((n + 1)) >"$D/poll.n"; echo "$n" >"$D/cur"
+		else
+			next poll "$(cat "$D/polls")" >"$D/cur"
+		fi
 		jq -c "$(jq_filter "$@")" "$D/runs.$(cat "$D/cur")" ;;
 	*/status*) jq -c "$(jq_filter "$@")" "$D/status.$(cat "$D/cur")" ;;
 	*/actions/jobs/*/logs)
@@ -76,6 +82,8 @@ const setup = (
 		shas?: string[];
 		logs?: Record<number, string>;
 		apiFail?: boolean;
+		prFailAfter?: number;
+		cyclePolls?: boolean;
 	} = {},
 ) => {
 	const dir = mkdtempSync(join(tmpdir(), "watch-ci-"));
@@ -85,6 +93,9 @@ const setup = (
 	writeFileSync(join(dir, "shas"), `${(opts.shas ?? [SHA]).join("\n")}\n`);
 	writeFileSync(join(dir, "polls"), String(polls.length));
 	if (opts.apiFail) writeFileSync(join(dir, "api_fail"), "");
+	if (opts.prFailAfter !== undefined)
+		writeFileSync(join(dir, "pr_fail_after"), String(opts.prFailAfter));
+	if (opts.cyclePolls) writeFileSync(join(dir, "cycle_polls"), "");
 	polls.forEach((poll, index) => {
 		const runs = (poll.runs ?? []).map((run) => ({
 			name: run.name,
@@ -336,6 +347,64 @@ describe("pinning, timeouts and errors", () => {
 		expect(lines).toContain("RESULT\ttimeout");
 		expect(lines).toContain("PENDING\ttest");
 		expect(polls).toBe(1);
+	});
+
+	test("--timeout 0 returns a finished snapshot without a second poll", () => {
+		const dir = setup([{ runs: [{ name: "test", conclusion: "success" }] }]);
+		const { code, lines, polls } = watch(dir, "--timeout", "0");
+		expect(code).toBe(0);
+		expect(lines).toContain("RESULT\tpass");
+		expect(polls).toBe(1);
+	});
+
+	test("--timeout 0 does not chase a changing terminal set", () => {
+		const dir = setup(
+			[
+				{ runs: [{ name: "test", conclusion: "success" }] },
+				{
+					runs: [
+						{ name: "test", conclusion: "success" },
+						{ name: "late", conclusion: "success" },
+					],
+				},
+			],
+			{ cyclePolls: true },
+		);
+		const { code, lines, polls } = watch(dir, "--timeout", "0");
+		expect(code).toBe(0);
+		expect(lines).toContain("RESULT\tpass");
+		expect(polls).toBe(1);
+	});
+
+	test("--expected-sha rejects a watcher armed against a newer head", () => {
+		const dir = setup([{ runs: [{ name: "test", status: "in_progress" }] }]);
+		const { code, lines } = watch(dir, "--expected-sha", OTHER_SHA);
+		expect(code).toBe(4);
+		expect(lines).toContain(`HEAD_CHANGED\t${OTHER_SHA}\t${SHA}`);
+		expect(lines.at(-1)).toBe("RESULT\thead-changed");
+	});
+
+	test("an unreadable head head recheck cannot produce a stale pass", () => {
+		const dir = setup([{ runs: [{ name: "test", conclusion: "success" }] }], {
+			prFailAfter: 1,
+		});
+		const { code, lines } = watch(dir);
+		expect(code).toBe(3);
+		expect(lines).not.toContain("RESULT\tpass");
+		expect(lines.at(-1)).toStartWith("RESULT\terror\tcannot read PR head");
+	});
+
+	test("a commit status failure on a later page is not a pass", () => {
+		const statuses = Array.from({ length: 101 }, (_, index) => ({
+			context: `status-${index}`,
+			state: index === 100 ? "error" : "success",
+		}));
+		const dir = setup([{ statuses }]);
+		const { code, lines, calls } = watch(dir);
+		expect(code).toBe(1);
+		expect(lines).toContain("RESULT\tfail");
+		expect(calls).toContain("--paginate repos/acme/app/commits/");
+		expect(calls).toContain("/status?per_page=100");
 	});
 
 	test("a finite timeout expires after several polls", () => {

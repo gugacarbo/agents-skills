@@ -33,8 +33,10 @@ context and model calls while nothing changes.
    URL and `--timeout 0`. Exit `0` or `1`: CI already finished, go to step 4.
    Exit `3`: report the cause and do not arm a watcher. Exit `2`: keep any
    `FAIL` lines for the report and continue.
-2. **Arm one watcher.** Start the script in the background with the same PR and
-   the harness's notify-on-exit option. Add `--fail-fast` only when the user
+2. **Arm one watcher.** Start the script in the background with the same PR,
+   `--expected-sha <SHA from step 1>`, and the harness's notify-on-exit option.
+   The expected SHA prevents a push between snapshot and watcher from silently
+   switching the watched head. Add `--fail-fast` only when the user
    wants to hear about the first failure before the rest finish, or a single
    failure already settles the next action. How to do this in each harness:
    [`harness-mapping.md`](harness-mapping.md).
@@ -43,13 +45,13 @@ context and model calls while nothing changes.
    itself and stop; do not promise to come back.
 4. **On wake, act on the exit code:**
 
-| Exit | Result                | Next action                                                     |
-| ---- | --------------------- | --------------------------------------------------------------- |
-| 0    | `pass`                | Report green with the SHA.                                      |
-| 1    | `fail`                | Triage every `FAILED` line (below).                             |
-| 2    | `timeout`             | Report what is still `PENDING`; re-arm only if the user wants.  |
-| 3    | `no-checks` / `error` | Report the cause; do not loop on it.                            |
-| 4    | `head-changed`        | New push: never report the old SHA's checks; restart at step 1. |
+| Exit | Result                | Next action                                                                                                                                       |
+| ---- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | `pass`                | Report green with the SHA.                                                                                                                        |
+| 1    | `fail`                | Triage every `FAILED` line (below).                                                                                                               |
+| 2    | `timeout`             | Triage every `FAILED` line already seen, report what is still `PENDING` as partial (never as a final verdict), and re-arm only if the user wants. |
+| 3    | `no-checks` / `error` | Report the cause; do not loop on it.                                                                                                              |
+| 4    | `head-changed`        | New push: never report the old SHA's checks; restart at step 1.                                                                                   |
 
 ## Triage of a failure
 
