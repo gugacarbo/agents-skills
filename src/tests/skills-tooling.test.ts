@@ -90,7 +90,7 @@ describe("skill authoring tooling", () => {
 			);
 			write(join(skill, "eval-viewer", "tool.py"), "print('ok')\n");
 			write(
-				join(skill, "eval-viewer", "__pycache__", "tool.cpython-312.pyc"),
+				join(skill, "eval-viewer", "__pycache__", "tool.pyc"), // cspell:disable-line
 				"bytecode\n",
 			);
 
