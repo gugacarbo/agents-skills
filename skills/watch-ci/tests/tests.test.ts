@@ -413,7 +413,7 @@ describe("pinning, timeouts and errors", () => {
 
 	test("a finite timeout expires after several polls", () => {
 		const dir = setup([{ runs: [{ name: "test", status: "in_progress" }] }]);
-		const { code, polls } = watch(dir, "--timeout", "1", "--interval", "1");
+		const { code, polls } = watch(dir, "--timeout", "3", "--interval", "1");
 		expect(code).toBe(2);
 		expect(polls).toBeGreaterThanOrEqual(2);
 	});
