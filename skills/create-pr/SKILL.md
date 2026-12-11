@@ -219,6 +219,10 @@ Verify title, description, base/head branches, changed files, commits, complete
 remote diff, unexpected files or diff size, and CI status. The remote PR diff is
 the final source of truth.
 
+While checks are still running, do not poll them: when the `watch-ci` skill is
+installed and the user asked you to follow CI, use it; otherwise report the
+pending checks and stop.
+
 If CI fails, inspect the failing job and determine whether the PR caused it. Fix
 the underlying problem when appropriate, rerun relevant validation, push the
 correction, and verify the PR again. Do not repeatedly rerun a failure without

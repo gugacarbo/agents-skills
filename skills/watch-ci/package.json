@@ -1,0 +1,11 @@
+{
+	"name": "@gugacarbo/skill-watch-ci",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Development tooling for the watch-ci skill.",
+	"scripts": {
+		"test": "bun test tests/tests.test.ts",
+		"build": "bash -n scripts/watch-pr-checks.sh",
+		"validate": "bun run test && bun -e \"await Bun.file('evals/evals.json').json()\""
+	}
+}

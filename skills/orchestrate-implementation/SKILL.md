@@ -484,7 +484,8 @@ CI; otherwise never publish or touch remotes:
 
 1. Publish/update the PR and record `headSha` and `runId` (when present).
 2. Check CI state once and arm a single watcher that notifies on exit when the
-   harness supports background wake notifications.
+   harness supports background wake notifications. When the `watch-ci` skill
+   is installed, follow its protocol and watcher script for this step.
 3. End the turn reporting `waiting for CI` (`aguardando CI`).
 4. On wake, report success or route the concrete failure to the implementer.
 5. After the fix, pass full final validation on the new head (section 8),
