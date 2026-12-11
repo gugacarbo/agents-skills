@@ -1,0 +1,10 @@
+{
+	"name": "@gugacarbo/skill-commit-changes",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Development tooling for the commit-changes skill.",
+	"scripts": {
+		"validate": "bun -e \"await Bun.file('evals/evals.json').json()\"",
+		"eval": "bun evals/run-evals.mjs"
+	}
+}

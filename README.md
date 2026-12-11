@@ -17,35 +17,38 @@ Para instalar somente uma ou mais skills, informe os nomes depois de `install`:
 
 ## Comandos
 
-| Comando   | Descrição                                                            |
-| --------- | -------------------------------------------------------------------- |
-| `install` | Instala as skills no diretório de destino                            |
-| `update`  | Atualiza uma instalação existente com a versão remota                |
-| `build`   | Gera `dist/skills/`, limpa e copia as skills para `~/.agents/skills` |
-| `dev`     | Observa as fontes e atualiza somente `dist/skills`                   |
-| `help`    | Exibe a ajuda com os comandos disponíveis                            |
+| Comando   | Descrição                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------- |
+| `install` | Instala as skills no diretório de destino                                                   |
+| `update`  | Atualiza uma instalação existente com a versão remota                                       |
+| `build`   | Gera `dist/skills/`; com `AGENTS_SKILLS_BUILD_DEPLOY=1` também substitui `~/.agents/skills` |
+| `dev`     | Observa as fontes e atualiza somente `dist/skills`                                          |
+| `help`    | Exibe a ajuda com os comandos disponíveis                                                   |
 
 ## Desenvolvimento das skills
 
-As skills com código executável usam packages privados de desenvolvimento no
-workspace Bun: `skill-master`, `code-flow` e
-`task-completion-notifier`. Os `package.json` ficam somente na árvore de
-fontes e são removidos pelo build antes da publicação.
+A fonte de cada skill fica em `skills/<nome>/`. O layout padrão, as regras de
+frontmatter e o que é publicado estão em
+[docs/specs/0001-skill-layout.md](docs/specs/0001-skill-layout.md).
 
 ```sh
 bun install
-bun run test        # testes globais e testes das skills
-bun run test:skills # somente testes das skills com package
-bun --filter @gugacarbo/skill-master test
-bun --filter @gugacarbo/skill-code-flow test
-bun --filter @gugacarbo/skill-task-completion-notifier test
-bun run validate:skills # validações opcionais declaradas por skill
-bun run build           # valida skills e gera dist/skills/
+bun run new-skill minha-skill --description "Use when ..." --with-tests
+bun run test            # testes globais e das skills com package.json
+bun run validate:skills # validações declaradas por skill (evals.json etc.)
+bun run skills-check    # grafo de arquivos, frontmatter e nomes reservados
+bun run verify          # tudo acima + lint, typecheck, spellcheck e build
+bun run build           # gera dist/skills/ sem tocar a instalação local
+bun run deploy          # build + substitui ~/.agents/skills por dist/skills
 ```
 
-O workspace organiza o desenvolvimento, mas a distribuição continua sendo
-uma pasta de skill contendo `SKILL.md` e seus arquivos de runtime. Dependências
-e manifests de desenvolvimento não fazem parte do artefato instalado.
+Skills com tooling (testes, evals, build) têm um `package.json` privado no
+workspace Bun: `brainstorm`, `commit-changes`, `orchestrate-implementation`,
+`orchestrate-review` e `skill-master`. Manifests, `tests/`, `evals/` e `dev/`
+são removidos pelo build; o artefato instalado contém só o runtime.
+
+`bun run deploy` apaga **todo** o conteúdo de `~/.agents/skills` antes de copiar,
+inclusive skills de outras origens.
 
 ## Opções do `install`
 
@@ -80,19 +83,28 @@ nome é informado, todas as skills disponíveis são instaladas.
 | `AGENTS_SKILLS_REF`          | `latest`                                       | Release usada no download; `--init` usa `main` por padrão |
 | `AGENTS_SKILLS_REPO_URL`     | `https://github.com/$OWNER/$REPO.git`          | URL completa do repositório Git                           |
 | `AGENTS_SKILLS_ARCHIVE_URL`  | URL do asset `agents-skills.tar.gz` da Release | URL alternativa do pacote de distribuição                 |
+| `AGENTS_SKILLS_BUILD_DEPLOY` | `0`                                            | `1` faz o build substituir o destino de instalação        |
+| `AGENTS_SKILLS_BUILD_TARGET` | `~/.agents/skills`                             | Destino substituído quando o deploy está ativo            |
+| `AGENTS_SKILLS_BUILD_OUTPUT` | `dist/skills`                                  | Saída do build (termine o caminho em `/skills`)           |
 | `AGENTS_SKILLS_PROMPT_INPUT` | `/dev/tty`                                     | Origem de entrada para prompts interativos (test seam)    |
 | `NO_COLOR`                   | —                                              | Desabilita saída colorida no terminal                     |
 
 ## Skills incluídas
 
-| Skill                      | Descrição                                                        |
-| -------------------------- | ---------------------------------------------------------------- |
-| `commit-changes`           | Cria commits com mensagens no padrão Conventional Commits        |
-| `find-docs`                | Busca documentação atualizada de bibliotecas e frameworks        |
-| `project-init`             | Scaffold de novos projetos a partir de templates curados         |
-| `skill-master`             | Criação, edição e avaliação de skills reutilizáveis para agentes |
-| `code-flow`                | Entregas por issue com rigor adaptativo, reviews e gates humanos |
-| `task-completion-notifier` | Notificação de conclusão de tarefas no desktop                   |
+| Skill                        | Descrição                                                           |
+| ---------------------------- | ------------------------------------------------------------------- |
+| `brainstorm`                 | Resolve decisões de intenção, escopo e trade-off com apoio visual   |
+| `commit-changes`             | Cria commits com mensagens no padrão Conventional Commits           |
+| `create-issue`               | Triagem e redação de issues (básica, user story ou Epic)            |
+| `create-pr`                  | Prepara e abre Pull Requests isolando o trabalho pretendido         |
+| `find-docs`                  | Busca documentação atualizada de bibliotecas e frameworks           |
+| `orchestrate-implementation` | Executa um plano de implementação com várias tarefas e reviews      |
+| `orchestrate-review`         | Review roteado de PR, branch, commits ou diff                       |
+| `react-best-practices`       | Regras de performance para React e Next.js (Vercel)                 |
+| `skill-master`               | Criação, edição e avaliação de skills reutilizáveis para agentes    |
+| `test-driven-development`    | Fluxo guiado por testes para features e correções                   |
+| `using-git-worktrees`        | Isolamento de trabalho em worktree, só quando pedido explicitamente |
+| `web-design-guidelines`      | Review de UI contra as Web Interface Guidelines                     |
 
 ## Exemplos
 
@@ -135,8 +147,11 @@ curl -fsSL https://raw.githubusercontent.com/gugacarbo/agents-skills/main/skills
 ### Desenvolvimento local
 
 ```sh
-# Gera dist/skills/ e copia as skills para ~/.agents/skills.
+# Gera dist/skills/ sem alterar ~/.agents/skills.
 ./skills.sh build
+
+# Gera e substitui ~/.agents/skills (apaga o que houver lá).
+AGENTS_SKILLS_BUILD_DEPLOY=1 ./skills.sh build
 
 # Gera e atualiza dist/skills sempre que skills/ mudar, sem publicar
 # em ~/.agents/skills.
@@ -173,16 +188,12 @@ AGENTS_SKILLS_OWNER=meu-fork AGENTS_SKILLS_REF=v1.2.0 ./skills.sh install --glob
 ```
 .
 ├── skills.sh              # Entrypoint público; suporta bootstrap via curl | sh
-├── src/                   # Scripts de instalação, atualização e desenvolvimento
-├── scripts/               # Utilitários de documentação e hooks
-├── dist/skills/            # Artefato local gerado, ignorado pelo Git
-└── skills/                # Fonte das skills instaláveis
-    ├── commit-changes/        # Commits com Conventional Commits
-    ├── find-docs/             # Busca de documentação
-    ├── project-init/          # Scaffold de projetos
-    ├── skill-master/          # Autoria e avaliação de skills
-    ├── code-flow/          # Entregas por issue com workflow verificável
-    └── task-completion-notifier/ # Notificação de conclusão
+├── src/                   # Instalação, atualização, build e testes do runtime
+├── scripts/               # Hooks, verify, skills-check, new-skill, docs-check, release
+├── docs/specs/            # Specs (layout de skill); docs/archive/ guarda histórico
+├── .github/workflows/     # CI (verify em PRs), release, docs-check, gitleaks
+├── dist/skills/           # Artefato local gerado, ignorado pelo Git
+└── skills/                # Fonte das skills instaláveis (uma pasta por skill)
 ```
 
 O comando `./skills.sh install` copia as skills de `dist/skills/` diretamente
@@ -212,7 +223,7 @@ git tag v1.2.0
 git push origin v1.2.0
 
 # Gerar o pacote localmente, sem instalar em ~/.agents/skills
-AGENTS_SKILLS_BUILD_DEPLOY=0 bun run build
+bun run build
 sh scripts/package-release.sh
 
 # Instalar uma versão publicada específica
@@ -224,5 +235,6 @@ Branches e commits sem Release não são versões instaláveis pelo download pad
 `--init` continua disponível para clonar as fontes. Para republicar uma tag ainda
 sem Release, execute manualmente o workflow Release skills informando a tag existente.
 
-O pre-push valida o repositório sem criar commits de arquivos gerados. Remover
+O CI roda `bun run verify` em cada PR e o pre-push repete a validação
+localmente, sem criar commits de arquivos gerados. Remover
 `dist/` da árvore versionada não remove as cópias presentes no histórico anterior.

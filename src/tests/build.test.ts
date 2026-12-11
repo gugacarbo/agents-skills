@@ -70,6 +70,7 @@ describe("skill build", () => {
 
 			const firstBuild = run(["sh", join(project, "src", "build.sh")], {
 				env: {
+					AGENTS_SKILLS_BUILD_DEPLOY: "1",
 					AGENTS_SKILLS_BUILD_OUTPUT: output,
 					AGENTS_SKILLS_BUILD_TARGET: target,
 				},
@@ -129,6 +130,7 @@ describe("skill build", () => {
 
 			const secondBuild = run(["sh", join(project, "src", "build.sh")], {
 				env: {
+					AGENTS_SKILLS_BUILD_DEPLOY: "1",
 					AGENTS_SKILLS_BUILD_OUTPUT: output,
 					AGENTS_SKILLS_BUILD_TARGET: target,
 				},
@@ -157,6 +159,36 @@ describe("skill build", () => {
 		}
 	});
 
+	test("does not deploy unless explicitly requested", () => {
+		const temporaryRoot = makeTempDir("build-no-deploy-test");
+		const project = join(temporaryRoot, "project");
+		const output = join(temporaryRoot, "generated-skills");
+		const target = join(temporaryRoot, "installed-skills");
+
+		try {
+			copy(
+				join(REPO_ROOT, "src", "build.sh"),
+				join(project, "src", "build.sh"),
+			);
+			copy(join(REPO_ROOT, "skills"), join(project, "skills"));
+			write(join(target, "external-skill", "SKILL.md"), "external\n");
+
+			const result = run(["sh", join(project, "src", "build.sh")], {
+				env: {
+					AGENTS_SKILLS_BUILD_DEPLOY: "",
+					AGENTS_SKILLS_BUILD_OUTPUT: output,
+					AGENTS_SKILLS_BUILD_TARGET: target,
+				},
+			});
+			expectSuccess(result);
+			expectExists(join(output, "commit-changes", "SKILL.md"));
+			expectExists(join(target, "external-skill", "SKILL.md"));
+			expectAbsent(join(target, "commit-changes"));
+		} finally {
+			cleanup(temporaryRoot);
+		}
+	});
+
 	test("rejects using the output directory as deployment target", () => {
 		const temporaryRoot = makeTempDir("build-target-test");
 		const project = join(temporaryRoot, "project");
@@ -170,6 +202,7 @@ describe("skill build", () => {
 			copy(join(REPO_ROOT, "skills"), join(project, "skills"));
 			const result = run(["sh", join(project, "src", "build.sh")], {
 				env: {
+					AGENTS_SKILLS_BUILD_DEPLOY: "1",
 					AGENTS_SKILLS_BUILD_OUTPUT: output,
 					AGENTS_SKILLS_BUILD_TARGET: output,
 				},

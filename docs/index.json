@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "id": "SPEC-0001",
+    "path": "docs/specs/0001-skill-layout.md",
+    "layer": "specs",
+    "title": "Toda skill em skills/ segue um layout único que o build e o skills-check validam",
+    "status": "implemented",
+    "builds-on": [],
+    "superseded-by": null,
+    "implemented-by": [
+      "scripts/new-skill",
+      "scripts/skills-check",
+      "src/build.sh",
+      "src/tests/skills-tooling.test.ts"
+    ]
+  }
+]

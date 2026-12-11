@@ -1,0 +1,9 @@
+{
+	"name": "@gugacarbo/skill-orchestrate-review",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Development tooling for the orchestrate-review skill.",
+	"scripts": {
+		"validate": "bun -e \"await Bun.file('evals/evals.json').json()\""
+	}
+}

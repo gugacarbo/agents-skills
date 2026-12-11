@@ -24,8 +24,16 @@
       "name": "@gugacarbo/skill-brainstorm",
       "version": "0.0.0",
     },
+    "skills/commit-changes": {
+      "name": "@gugacarbo/skill-commit-changes",
+      "version": "0.0.0",
+    },
     "skills/orchestrate-implementation": {
       "name": "@gugacarbo/skill-orchestrate-implementation",
+      "version": "0.0.0",
+    },
+    "skills/orchestrate-review": {
+      "name": "@gugacarbo/skill-orchestrate-review",
       "version": "0.0.0",
     },
     "skills/skill-master": {
@@ -248,9 +256,13 @@
 
     "@gugacarbo/skill-brainstorm": ["@gugacarbo/skill-brainstorm@workspace:skills/brainstorm"],
 
+    "@gugacarbo/skill-commit-changes": ["@gugacarbo/skill-commit-changes@workspace:skills/commit-changes"],
+
     "@gugacarbo/skill-master": ["@gugacarbo/skill-master@workspace:skills/skill-master"],
 
     "@gugacarbo/skill-orchestrate-implementation": ["@gugacarbo/skill-orchestrate-implementation@workspace:skills/orchestrate-implementation"],
+
+    "@gugacarbo/skill-orchestrate-review": ["@gugacarbo/skill-orchestrate-review@workspace:skills/orchestrate-review"],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.0", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^2.0.0-alpha.3", "@emnapi/runtime": "^2.0.0-alpha.3" } }, "sha512-kDoONqMa+VnZ4vvvu/ZUurpJ4gkZU57e7g69qpNgWhYcZFPUHZM2CEMKm+cG6ufDVALbjMvfmMjFVqaK7uEMnA=="],
 

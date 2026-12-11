@@ -55,6 +55,7 @@ describe("skills orchestrator", () => {
 			const target = join(temporaryRoot, "installed-skills");
 			const result = run([orchestrator, "build"], {
 				env: {
+					AGENTS_SKILLS_BUILD_DEPLOY: "1",
 					AGENTS_SKILLS_BUILD_OUTPUT: output,
 					AGENTS_SKILLS_BUILD_TARGET: target,
 				},

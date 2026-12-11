@@ -7,10 +7,10 @@ const read = (path: string) => readFileSync(resolve(skillRoot, path), "utf8");
 
 const primaryFiles = [
 	"SKILL.md",
-	"parallel-waves.md",
-	"harness-mapping.md",
-	"implementer-prompt.md",
-	"generic-reviewer-prompt.md",
+	"references/parallel-waves.md",
+	"references/harness-mapping.md",
+	"references/implementer-prompt.md",
+	"references/generic-reviewer-prompt.md",
 ];
 
 const skill = read("SKILL.md");
@@ -50,8 +50,8 @@ describe("structure: cross-file consistency", () => {
 
 	test("placeholders named in prose exist in the prompt templates", () => {
 		for (const path of [
-			"implementer-prompt.md",
-			"generic-reviewer-prompt.md",
+			"references/implementer-prompt.md",
+			"references/generic-reviewer-prompt.md",
 		]) {
 			const { code, prose } = splitFences(read(path));
 			const defined = placeholders(code);
@@ -64,8 +64,8 @@ describe("structure: cross-file consistency", () => {
 
 	test("prompt templates carry a model and effort field", () => {
 		for (const path of [
-			"implementer-prompt.md",
-			"generic-reviewer-prompt.md",
+			"references/implementer-prompt.md",
+			"references/generic-reviewer-prompt.md",
 		]) {
 			const { code } = splitFences(read(path));
 			expect(code).toMatch(/model: <[A-Z_]+_MODEL>/);
@@ -74,7 +74,7 @@ describe("structure: cross-file consistency", () => {
 	});
 
 	test("every implementer status is handled by the controller", () => {
-		const statusLine = read("implementer-prompt.md").match(
+		const statusLine = read("references/implementer-prompt.md").match(
 			/Status: ([A-Z_| ]+)/,
 		);
 		expect(statusLine).not.toBeNull();
@@ -121,7 +121,9 @@ describe("structure: cross-file consistency", () => {
 		};
 		const controller = categories(skill);
 		expect(controller).toBeDefined();
-		expect(categories(read("generic-reviewer-prompt.md"))).toBe(controller);
+		expect(categories(read("references/generic-reviewer-prompt.md"))).toBe(
+			controller,
+		);
 	});
 
 	test("the three model roles appear in the roles table and the preflight", () => {
@@ -147,13 +149,17 @@ describe("structure: cross-file consistency", () => {
 		expect(section(skill, "1. Resolve the workspace")).toContain(
 			"git worktree list",
 		);
-		expect(read("parallel-waves.md")).toContain("## Write-set expansion");
+		expect(read("references/parallel-waves.md")).toContain(
+			"## Write-set expansion",
+		);
 	});
 
 	test("parallel mechanics live only in parallel-waves.md", () => {
-		expect(skill).toContain("[`parallel-waves.md`](parallel-waves.md)");
+		expect(skill).toContain(
+			"[`parallel-waves.md`](references/parallel-waves.md)",
+		);
 		expect(skill).not.toContain("cherry-pick");
-		expect(read("parallel-waves.md")).toContain("cherry-pick");
+		expect(read("references/parallel-waves.md")).toContain("cherry-pick");
 	});
 });
 
@@ -256,8 +262,8 @@ describe("maintenance", () => {
 describe("portable subagent boundaries", () => {
 	test("every dispatched prompt includes tool and workspace restrictions", () => {
 		for (const file of [
-			"implementer-prompt.md",
-			"generic-reviewer-prompt.md",
+			"references/implementer-prompt.md",
+			"references/generic-reviewer-prompt.md",
 		]) {
 			const templates = read(file).split("prompt: |").slice(1);
 			expect(templates.length).toBeGreaterThan(0);
@@ -276,12 +282,14 @@ describe("portable subagent boundaries", () => {
 	test("controller ownership applies even to autofixes and replacements", () => {
 		expect(skill).toContain("Never edit a subagent-owned worktree");
 		expect(skill).toContain("integration workspace with no active writer");
-		expect(read("parallel-waves.md")).toContain("explicit ownership handoff");
+		expect(read("references/parallel-waves.md")).toContain(
+			"explicit ownership handoff",
+		);
 	});
 
 	test("issue #15 efficiency and delegation invariants are documented", () => {
 		expect(section(skill, "4. Dispatch implementers")).toContain(
-			"[`harness-mapping.md`](harness-mapping.md)",
+			"[`harness-mapping.md`](references/harness-mapping.md)",
 		);
 		expect(skill).toContain("### Single-unit plans");
 		expect(skill).toContain("ONE comprehensive review");
@@ -290,8 +298,8 @@ describe("portable subagent boundaries", () => {
 		expect(section(skill, "10. Finish")).toContain("Run metrics:");
 		expect(skill).toContain("never loop on shell output polling");
 		for (const file of [
-			"implementer-prompt.md",
-			"generic-reviewer-prompt.md",
+			"references/implementer-prompt.md",
+			"references/generic-reviewer-prompt.md",
 		]) {
 			expect(read(file)).toContain("requested/unconfirmed");
 		}
