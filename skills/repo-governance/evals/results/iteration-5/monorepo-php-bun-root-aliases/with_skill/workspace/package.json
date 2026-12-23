@@ -1,0 +1,13 @@
+{
+	"name": "shop-web",
+	"private": true,
+	"scripts": {
+		"lint": "echo bun-lint-ok",
+		"typecheck": "echo bun-typecheck-ok",
+		"test": "echo bun-test-ok",
+		"build": "echo bun-build-ok",
+		"check:fast": "bun run lint && bun run typecheck && bun run test && composer run lint && composer run test",
+		"check:ci": "bun run lint && bun run typecheck && bun run test && bun run build && composer run lint && composer run test",
+		"check:release": "bun run check:ci"
+	}
+}

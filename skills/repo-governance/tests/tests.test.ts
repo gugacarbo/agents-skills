@@ -20,6 +20,18 @@ const aliasBullet = (text: string, alias: string) => {
 	return collected.join(" ");
 };
 
+const numberedStep = (skill: string, step: number) => {
+	const lines = skill.split("\n");
+	const start = lines.findIndex((entry) => entry.startsWith(`${step}. `));
+	if (start < 0) return "";
+	const collected = [lines[start]];
+	for (let index = start + 1; index < lines.length; index += 1) {
+		if (/^\d+\. /.test(lines[index])) break;
+		collected.push(lines[index]);
+	}
+	return collected.join("\n");
+};
+
 describe("repo-governance", () => {
 	test("declares name, English description, and on-demand triggers", () => {
 		const skill = read("SKILL.md");
@@ -51,7 +63,14 @@ describe("repo-governance", () => {
 		expect(casa).toMatch(/CI/);
 		expect(casa).toMatch(/do not (bind|create|edit|rewrite).*hook/i);
 		expect(casa).toMatch(/do not (point CI|create, edit, or rewrite CI)/i);
-		expect(skill).toMatch(/casa\.md[\s\S]*skip this step/);
+		expect(casa).toMatch(/skip/i);
+		const step7 = numberedStep(skill, 7);
+		const step8 = numberedStep(skill, 8);
+		expect(step7).toMatch(/loaded stack file/i);
+		expect(step8).toMatch(/skip this step/i);
+		expect(step8).toMatch(/loaded stack file/i);
+		expect(step7).not.toMatch(/casa/i);
+		expect(step8).not.toMatch(/casa/i);
 		expect(skill).not.toContain("validate / DoD block");
 		expect(skill).not.toContain("install CASA, ADR, Spec, or `docs-check`");
 		expect(skill).not.toMatch(/Do not bind hooks/);
@@ -134,6 +153,7 @@ describe("repo-governance", () => {
 		expect(skill).toContain("Tauri");
 		expect(skill).toContain("Python");
 		expect(skill).toContain("CAD");
+		expect(read("references/stacks/php.md")).toMatch(/composer run/);
 	});
 
 	test("numbered flow states the anti-overengineering ceiling", () => {
@@ -188,5 +208,25 @@ describe("repo-governance", () => {
 		);
 		expect(casaEval.expectations.join(" ")).toMatch(/hook/i);
 		expect(casaEval.expectations.join(" ")).toMatch(/workflow|CI/i);
+		const monorepoEval = evals.evals.find(
+			(item: { name: string }) => item.name === "monorepo-php-bun-root-aliases",
+		);
+		expect(monorepoEval.expectations.join(" ")).toMatch(/composer run/);
+		expect(monorepoEval.expectations.join(" ")).toMatch(/echo stub/i);
+		const genericEval = evals.evals.find(
+			(item: { name: string }) => item.name === "setup-apply-generic-stack",
+		);
+		expect(genericEval.expectations.join(" ")).not.toMatch(/Justfile/);
+		expect(
+			existsSync(join(skillRoot, "evals/fixtures/generic-unknown/Makefile")),
+		).toBe(true);
+		expect(
+			existsSync(join(skillRoot, "evals/fixtures/generic-unknown/Justfile")),
+		).toBe(false);
+		expect(
+			existsSync(
+				join(skillRoot, "evals/fixtures/monorepo-php-bun/bin/composer"),
+			),
+		).toBe(true);
 	});
 });

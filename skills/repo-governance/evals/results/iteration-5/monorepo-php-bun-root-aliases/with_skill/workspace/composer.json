@@ -1,0 +1,10 @@
+{
+	"name": "acme/shop",
+	"require": {
+		"php": "^8.3"
+	},
+	"scripts": {
+		"lint": "sh scripts/php-lint",
+		"test": "sh scripts/php-test"
+	}
+}

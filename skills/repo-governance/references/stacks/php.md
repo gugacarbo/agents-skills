@@ -14,5 +14,8 @@ Host: `composer.json` scripts when present. Otherwise create a root `Makefile`.
   test-only alias.
 - `check:release`: profile rules in `references/profiles.md`
 
+When the root alias host is another manifest, call the Composer scripts with
+`composer run <script>`. Do not copy Composer script bodies into that host.
+
 Do not invent Sail, Pest, or Pint if the repo does not already use them and the
 owner did not approve installing them.

@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+cd "$root"
+export PATH="$root/bin:${PATH:-}"
+composer run lint
+composer run test
+bun run lint
+bun run typecheck
+bun run test
+bun run build
+echo verify-ok

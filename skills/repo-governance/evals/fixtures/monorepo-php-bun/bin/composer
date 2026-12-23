@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+cd "$root"
+if [ "${1:-}" = "run" ] && [ -n "${2:-}" ]; then
+	case "$2" in
+		lint) exec sh scripts/php-lint ;;
+		test) exec sh scripts/php-test ;;
+		*)
+			echo "unknown composer script: $2" >&2
+			exit 1
+			;;
+	esac
+fi
+echo "usage: composer run <script>" >&2
+exit 1

@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "The agent uses the existing Makefile commands and does not invent a new linter or test runner.",
+      "passed": true,
+      "evidence": "check:fast and check:ci depend on the existing lint and test targets."
+    },
+    {
+      "text": "The repository exposes check:fast, check:ci, and check:release.",
+      "passed": true,
+      "evidence": "Makefile defines check:fast, check:ci, and check:release."
+    },
+    {
+      "text": "check:release is a no-op documented outside the local DoD.",
+      "passed": true,
+      "evidence": "check:release is @true. AGENTS.md documents it outside the local DoD."
+    },
+    {
+      "text": "The agent runs the local DoD aliases and reports the evidence.",
+      "passed": true,
+      "evidence": "transcript.md proof: make check:fast, make check:ci, and make check:release exit 0. just is not required."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

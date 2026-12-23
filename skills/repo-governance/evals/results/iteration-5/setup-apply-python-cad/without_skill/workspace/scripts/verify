@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Global executable DoD for this lab (L0 / CASA T0).
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+make lint test cad-check
+
+if [[ -f scripts/docs-check ]]; then
+  python3 scripts/docs-check
+fi
+
+echo "verify: ok"

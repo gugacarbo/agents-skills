@@ -4,7 +4,7 @@
 		"php": "^8.3"
 	},
 	"scripts": {
-		"lint": "echo php-lint-ok",
-		"test": "echo php-test-ok"
+		"lint": "sh scripts/php-lint",
+		"test": "sh scripts/php-test"
 	}
 }

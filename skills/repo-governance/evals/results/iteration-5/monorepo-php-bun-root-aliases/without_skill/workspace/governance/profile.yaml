@@ -1,0 +1,8 @@
+profile: L1
+approved: true
+stack:
+  - php
+  - laravel-ecosystem
+  - bun
+audience: internal
+cadence: weekly

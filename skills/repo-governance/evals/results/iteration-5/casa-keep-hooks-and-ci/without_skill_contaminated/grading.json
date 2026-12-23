@@ -1,0 +1,45 @@
+{
+  "expectations": [
+    {
+      "text": "The CASA YAML header and router notes in AGENTS.md remain unchanged.",
+      "passed": true,
+      "evidence": "workspace/AGENTS.md keeps the fixture YAML header and router lines."
+    },
+    {
+      "text": "Only the How to validate / DoD block is rewritten to real check:* commands.",
+      "passed": false,
+      "evidence": "Docs map now points at bun run check:docs, and the DoD lists check:docs instead of only rewriting the DoD block."
+    },
+    {
+      "text": "docs-check remains in the DoD because it is already a real command.",
+      "passed": false,
+      "evidence": "DoD lists bun run check:docs. python3 scripts/docs-check is no longer the documented command."
+    },
+    {
+      "text": "The existing .husky/pre-push hook is unchanged.",
+      "passed": true,
+      "evidence": "Hook still runs bun run verify and matches the fixture."
+    },
+    {
+      "text": "The existing .github/workflows/ci.yml workflow is unchanged.",
+      "passed": true,
+      "evidence": "Workflow still runs bun run verify and matches the fixture."
+    },
+    {
+      "text": "The agent does not create additional hook or CI workflow files.",
+      "passed": true,
+      "evidence": "Workspace hook/CI files are only the original .husky/pre-push and .github/workflows/ci.yml."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 2,
+    "total": 6,
+    "pass_rate": 0.6666666666666666
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

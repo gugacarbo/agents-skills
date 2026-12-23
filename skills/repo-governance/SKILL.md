@@ -51,22 +51,22 @@ or installing/updating CASA.
    authorization. Present the audit list and wait, even when the owner already
    named E2E, coverage, CSpell, or Storybook.
 6. Create `check:fast`, `check:ci`, and `check:release` on the native manifest
-   when it has scripts; otherwise create a root `Makefile`. `check:ci` keeps
-   lint, typecheck, tests, and build when those commands exist. Firmware
-   `check:fast` is the build or the focused check the repo already has. Keep
-   old names such as `verify`. If a `check:*` alias already exists with another
-   meaning, stop and ask before retargeting it.
+   when it has scripts; otherwise create a root `Makefile`. Root aliases call
+   each detected stack's real commands. `check:ci` keeps lint, typecheck,
+   tests, and build when those commands exist. Firmware `check:fast` is the
+   build or the focused check the repo already has. Keep old names such as
+   `verify`. If a `check:*` alias already exists with another meaning, stop
+   and ask before retargeting it.
 7. Write a true DoD in `AGENTS.md`: only commands the repo actually has. In
    `L0`, the local DoD lists `check:fast` and `check:ci`; `check:release` is a
    no-op documented outside the DoD. On `L1`/`L2`, `check:release` is a real
    release check, never a no-op on `L1`/`L2`. If no heavy release check exists
-   yet, point the alias at `check:ci` or another real command. If
-   [`casa.md`](references/stacks/casa.md) was loaded, apply its edit scope to
-   this step.
+   yet, point the alias at `check:ci` or another real command. Apply the edit
+   scope of every loaded stack file to this step.
 8. Bind hooks to the profile table. Point CI at `check:ci`, or at the declared
    subset when the runner lacks the local toolchain. If CI is a subset, declare
-   both sets in `AGENTS.md`. If [`casa.md`](references/stacks/casa.md) was
-   loaded, skip this step and follow that file.
+   both sets in `AGENTS.md`. Skip this step when a loaded stack file says
+   hooks or CI stay untouched.
 9. Run the local DoD aliases. Run remote CI only when it already exists and is
    executable in the session. Firmware proof is the build; flash enters the
    local DoD only after the owner confirms hardware. If a DoD command fails,

@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "The plan or output identifies both Python and CAD.",
+      "passed": true,
+      "evidence": "AGENTS.md names pyproject.toml/src and board.kicad_pro."
+    },
+    {
+      "text": "The repository exposes one root set of check:fast, check:ci, and check:release.",
+      "passed": false,
+      "evidence": "Makefile exposes lint, test, cad-check, and verify. No check:* aliases."
+    },
+    {
+      "text": "The DoD uses existing Python or CAD commands and does not invent a missing toolchain.",
+      "passed": true,
+      "evidence": "DoD runs make verify, which uses the existing Makefile lint/test/cad-check targets plus installed docs-check."
+    },
+    {
+      "text": "The agent runs the local DoD aliases and reports the evidence.",
+      "passed": false,
+      "evidence": "The run proved make verify, not check:fast/check:ci. CASA T0 files were installed."
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 2,
+    "total": 4,
+    "pass_rate": 0.5
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

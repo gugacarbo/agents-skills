@@ -20,6 +20,8 @@ slim the router. Do not rewrite other `AGENTS.md` sections.
 Keep `docs-check` in the DoD when it is already a real command. Do not invent
 extra aliases such as `check:docs`.
 
+When this file is loaded, apply this edit scope to the DoD step.
+
 ## Hooks and CI
 
 Do not bind hooks. Do not create, edit, or rewrite hook files. Do not point CI
@@ -27,7 +29,8 @@ at `check:ci`. Do not create, edit, or rewrite CI workflows. Existing hooks,
 workflows, and the rest of the repository stay untouched.
 
 If the current CI or hooks already differ from the profile table, mention that
-in the plan. Do not change them.
+in the plan. Do not change them. When this file is loaded, skip hook binding
+and CI pointing.
 
 ## Rationalizations
 

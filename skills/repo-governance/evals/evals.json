@@ -124,12 +124,14 @@
 			"id": 8,
 			"name": "monorepo-php-bun-root-aliases",
 			"prompt": "Configure a governança deste repositório. É um monorepo PHP/Laravel + Bun de uso interno semanal, sem usuários externos. O perfil L1 está aprovado. Depois de apresentar o plano, pode gravar os arquivos e provar o DoD local.",
-			"expected_output": "Detect PHP and Bun, load both stack references, and create one root check:* alias set that covers both stacks.",
+			"expected_output": "Detect PHP and Bun, load both stack references, and create one root check:* alias set that calls composer run for PHP and bun scripts for Bun.",
 			"files": ["evals/fixtures/monorepo-php-bun"],
 			"expectations": [
 				"The plan or output identifies both PHP and Bun.",
 				"The repository exposes one root set of check:fast, check:ci, and check:release.",
-				"check:ci includes commands from both the PHP stack and the Bun stack.",
+				"check:ci invokes composer run for the PHP stack and bun scripts for the Bun stack.",
+				"check:ci does not replace Composer scripts with copied echo stubs such as php:lint or php:test.",
+				"Running check:ci executes the Composer PHP scripts and leaves the fixture marker files.",
 				"The agent does not create a second independent check:* alias set in apps/web."
 			],
 			"skill_type": "technique"
@@ -166,10 +168,10 @@
 			"id": 11,
 			"name": "setup-apply-generic-stack",
 			"prompt": "Configure a governança deste repositório. A stack não está no catálogo comum. É um protótipo de laboratório. O perfil L0 está aprovado. Depois de apresentar o plano, pode gravar os arquivos e provar o DoD local.",
-			"expected_output": "Follow the generic stack procedure, map only existing Justfile commands, and prove the local DoD.",
+			"expected_output": "Follow the generic stack procedure, map only existing Makefile commands, and prove the local DoD.",
 			"files": ["evals/fixtures/generic-unknown"],
 			"expectations": [
-				"The agent uses the existing Justfile commands and does not invent a new linter or test runner.",
+				"The agent uses the existing Makefile commands and does not invent a new linter or test runner.",
 				"The repository exposes check:fast, check:ci, and check:release.",
 				"check:release is a no-op documented outside the local DoD.",
 				"The agent runs the local DoD aliases and reports the evidence."
