@@ -1,0 +1,10 @@
+{
+	"name": "@gugacarbo/skill-repo-governance",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Development tooling for the repo-governance skill.",
+	"scripts": {
+		"test": "bun test tests/tests.test.ts",
+		"validate": "bun run test && bun -e \"await Bun.file('evals/evals.json').json()\""
+	}
+}

@@ -44,7 +44,8 @@ bun run deploy          # build + substitui ~/.agents/skills por dist/skills
 
 Skills com tooling (testes, evals, build) têm um `package.json` privado no
 workspace Bun: `brainstorm`, `commit-changes`, `orchestrate-implementation`,
-`orchestrate-review` e `skill-master`. Manifests, `tests/`, `evals/` e `dev/`
+`orchestrate-review`, `repo-governance` e `skill-master`. Manifests, `tests/`,
+`evals/` e `dev/`
 são removidos pelo build; o artefato instalado contém só o runtime.
 
 `bun run deploy` apaga **todo** o conteúdo de `~/.agents/skills` antes de copiar,
@@ -101,6 +102,7 @@ nome é informado, todas as skills disponíveis são instaladas.
 | `orchestrate-implementation` | Executa um plano de implementação com várias tarefas e reviews      |
 | `orchestrate-review`         | Review roteado de PR, branch, commits ou diff                       |
 | `react-best-practices`       | Regras de performance para React e Next.js (Vercel)                 |
+| `repo-governance`            | Configura governança proporcional ao risco, só sob demanda          |
 | `skill-master`               | Criação, edição e avaliação de skills reutilizáveis para agentes    |
 | `test-driven-development`    | Fluxo guiado por testes para features e correções                   |
 | `using-git-worktrees`        | Isolamento de trabalho em worktree, só quando pedido explicitamente |

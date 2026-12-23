@@ -36,6 +36,10 @@
       "name": "@gugacarbo/skill-orchestrate-review",
       "version": "0.0.0",
     },
+    "skills/repo-governance": {
+      "name": "@gugacarbo/skill-repo-governance",
+      "version": "0.0.0",
+    },
     "skills/skill-master": {
       "name": "@gugacarbo/skill-master",
       "version": "0.0.0",
@@ -267,6 +271,8 @@
     "@gugacarbo/skill-orchestrate-implementation": ["@gugacarbo/skill-orchestrate-implementation@workspace:skills/orchestrate-implementation"],
 
     "@gugacarbo/skill-orchestrate-review": ["@gugacarbo/skill-orchestrate-review@workspace:skills/orchestrate-review"],
+
+    "@gugacarbo/skill-repo-governance": ["@gugacarbo/skill-repo-governance@workspace:skills/repo-governance"],
 
     "@gugacarbo/skill-watch-ci": ["@gugacarbo/skill-watch-ci@workspace:skills/watch-ci"],
 
