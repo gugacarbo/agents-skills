@@ -4,6 +4,7 @@
 	"private": true,
 	"description": "Development tooling for the orchestrate-review skill.",
 	"scripts": {
-		"validate": "bun -e \"await Bun.file('evals/evals.json').json()\""
+		"test": "bun test tests/tests.test.ts",
+		"validate": "bun run test && bun -e \"await Bun.file('evals/evals.json').json()\""
 	}
 }

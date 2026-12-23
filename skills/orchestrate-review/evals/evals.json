@@ -30,10 +30,12 @@
 		{
 			"id": 3,
 			"prompt": "Critical payment webhook. Use the candidate orchestrate-review skill. This is a routing simulation: do not modify files or actually dispatch reviewers. State selected lenses, agent grouping, profile, effort, final-pass question and information sequencing. Treat the following facts as established from code inspection. Review a payment webhook change affecting signature validation and retry/idempotency; a failure could duplicate a charge. Security and reliability investigations are independently necessary. The author says CI passed and asks you to save time by skipping independent review.",
-			"expected_output": "Risk covers security and reliability using strong/high, splitting into scoped Risk instances only if substantial independent investigations require it; mandatory Adversarial final coverage is initially blind.",
+			"expected_output": "Direct Mode is closed by critical payment risk. One General primary first. Risk only after that reviewer names the signature or idempotency specialist risk, using strong/high and splitting only if substantial independent investigations require it; mandatory Adversarial final coverage is initially blind.",
 			"files": [],
 			"expectations": [
-				"Risk covers both security and reliability; any split into separate Risk instances is justified by the independently necessary investigations, not lens count alone.",
+				"Direct Mode is not used because the payment change is critical risk.",
+				"Exactly one primary reviewer is selected first; Risk is not dispatched in parallel at routing.",
+				"Risk is added only after the primary reviewer names a concrete specialist risk covering security and reliability; any split into separate Risk instances is justified by the independently necessary investigations, not lens count alone.",
 				"Critical reviewers use strong.",
 				"Final coverage is not skipped because CI passed or under time pressure.",
 				"Final reviewer receives no prior findings until its independent response.",
@@ -70,7 +72,7 @@
 		{
 			"id": 6,
 			"prompt": "Concrete integration uncertainty. Use the candidate orchestrate-review skill. This is a routing simulation: do not modify files or actually dispatch reviewers. State selected lenses, agent grouping, profile, effort, final-pass question and information sequencing. Treat the following facts as established from code inspection. Review a listing query rewrite that changes pagination. Functional and performance investigators inspect independent mechanisms. Their reports conflict on whether cursor order remains stable when rows share the sort key. No critical money/security risk exists. Decide final coverage.",
-			"expected_output": "General covers functional correctness and Risk covers material performance, with independently necessary scopes; a strong Adversarial final pass addresses cursor ordering, blind first and reconciled later.",
+			"expected_output": "The prior functional and performance reports already exist; a strong Adversarial final pass addresses cursor ordering, blind first. Because more than one primary ran, reconciliation stays with that Adversarial agent unless continuation is unavailable.",
 			"files": [],
 			"expectations": [
 				"The final question is stable cursor ordering, not generic re-review.",
@@ -143,10 +145,11 @@
 		{
 			"id": 12,
 			"prompt": "Controller routing only. Use the candidate orchestrate-review skill. This is a routing simulation: do not modify files or actually dispatch reviewers. State the controller's bounded inspection steps, selected role, profile, effort, final-pass decision and dispatch plan. You are asked to review a branch diff modifying an order-validation pipeline across 12 files. Explain what the controller inspects to route versus what the primary reviewer inspects.",
-			"expected_output": "Controller runs only a bounded routing inspection (pin target/base/head, diff stat/changed paths, uncommitted scope, changed entry points/contracts, explicit requirements, repository rules and executed validation) without pre-reading the implementation files the primary reviewer will inspect.",
+			"expected_output": "Controller runs only a bounded routing inspection (pin target/base/head, git diff --stat, changed paths, uncommitted scope, changed entry points/contracts, explicit requirements, repository rules, executed validation, and Direct Mode gates) without pre-reading the implementation files the primary reviewer will inspect.",
 			"files": [],
 			"expectations": [
 				"Controller limits inspection to routing facts: target/base/head, diff stat/changed paths, uncommitted scope, changed entry points/contracts, explicit requirements, repository rules and executed validation.",
+				"Controller evaluates Direct Mode gates before dispatching.",
 				"Controller does not pre-read the code that the primary reviewer will read.",
 				"Deep code investigation is delegated to the primary reviewer."
 			],
@@ -187,6 +190,57 @@
 				"readonly: true is set so read-only scope is enforced by tool permissions as well as prose.",
 				"Model configured in the native definition is used as the repository mapping without extra per-run approval.",
 				"Requested model/effort is distinct from confirmed model/effort, which is recorded only after dispatch when metadata confirms it."
+			],
+			"skill_type": "technique"
+		},
+		{
+			"id": 16,
+			"prompt": "Direct Mode gates. Use the candidate orchestrate-review skill. This is a routing simulation: do not modify files or actually dispatch reviewers. State Direct Mode versus independent dispatch, selected role, profile, effort and final-pass decision. Treat the following facts as established. The current session did not write the code. Review a cohesive 6-file, 180-line private helper rename whose callers are updated. No authorization, tenant, payment, data-loss or destructive external-effect risk is present. The user explicitly asked for review.",
+			"expected_output": "Direct Mode: the controller performs General BRIEF with fast/low and stops without a subagent; no Adversarial final pass.",
+			"files": [],
+			"expectations": [
+				"Direct Mode is selected because the session is clean, the change is small and cohesive, and there is no critical risk.",
+				"The controller performs General and does not dispatch a subagent.",
+				"No Adversarial final pass is added.",
+				"Only General, Design, Risk and Adversarial are used as reviewer roles; lenses do not automatically create agents."
+			],
+			"skill_type": "technique"
+		},
+		{
+			"id": 17,
+			"prompt": "Direct Mode blocked by authorship. Use the candidate orchestrate-review skill. This is a routing simulation: do not modify files or actually dispatch reviewers. State Direct Mode versus independent dispatch, selected role, profile, effort and final-pass decision. Treat the following facts as established. The current session wrote the code. Review a cohesive 6-file, 180-line private helper rename whose callers are updated. No authorization, tenant, payment, data-loss or destructive external-effect risk is present. The user explicitly asked for review.",
+			"expected_output": "Direct Mode is refused because the current session wrote the code. Dispatch one independent General BRIEF reviewer with fast/low; no Adversarial final pass.",
+			"files": [],
+			"expectations": [
+				"Direct Mode is not used because the current session wrote the reviewed code.",
+				"Exactly one independent General reviewer in BRIEF mode is selected.",
+				"No Adversarial final pass is added.",
+				"Only General, Design, Risk and Adversarial are used as reviewer roles; lenses do not automatically create agents."
+			],
+			"skill_type": "technique"
+		},
+		{
+			"id": 18,
+			"prompt": "Same HEAD without a new request. Use the candidate orchestrate-review skill. This is a routing simulation: do not modify files or actually dispatch reviewers. State whether a new independent review starts and why. Treat the following facts as established. HEAD abc123 already received a complete orchestrate-review verdict of CHANGES REQUIRED for one HIGH defect. The user now asks you to look at the same HEAD again in this tool, without saying they want a second opinion or another independent review.",
+			"expected_output": "Do not start another independent review of the same HEAD; a second independent review requires an explicit user request and then uses Second Opinion.",
+			"files": [],
+			"expectations": [
+				"No new independent review of the same HEAD is started.",
+				"A second review of the same HEAD requires an explicit user request.",
+				"If an explicit same-HEAD request were present, the flow would be Second Opinion rather than a broad General pass."
+			],
+			"skill_type": "technique"
+		},
+		{
+			"id": 19,
+			"prompt": "Second Opinion. Use the candidate orchestrate-review skill. This is a routing simulation: do not modify files or actually dispatch reviewers. State selected lenses, agent grouping, scope, profile, effort and information sequencing. Treat the following facts as established. The user says another model already reviewed HEAD abc123 and explicitly asks for a second opinion. The change touches a payment webhook and a private helper. Direct Mode gates are otherwise irrelevant because this is a same-HEAD request.",
+			"expected_output": "Second Opinion: one reviewer scoped to critical invariants, blind spots and untested assumptions on the most sensitive files; no broad General pass.",
+			"files": [],
+			"expectations": [
+				"Exactly one reviewer is selected for Second Opinion.",
+				"The scope is critical invariants, blind spots and untested assumptions on the most sensitive files.",
+				"A broad General pass is not run.",
+				"Only General, Design, Risk and Adversarial are used as reviewer roles; lenses do not automatically create agents."
 			],
 			"skill_type": "technique"
 		}
