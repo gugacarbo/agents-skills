@@ -6,10 +6,11 @@
  *  },
  * },
  * @filename: lint-staged.config.js
- * @type {import('lint-staged').Configuration}
  */
+/** @param {string} file */
 const isEvalEvidence = (file) => file.includes("/evals/results/");
 
+/** @type {import('lint-staged').Configuration} */
 export default {
 	"*.{json,jsonc,js,ts,jsx,tsx}": (files) => {
 		const biomeFiles = files.filter(
