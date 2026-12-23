@@ -32,7 +32,8 @@ recomendação em decisão aprovada.
 ## Fluxo
 
 1. Extraia do pedido o problema ou oportunidade, o resultado desejado,
-   restrições explícitas e qualquer formato já escolhido.
+   restrições explícitas, a prioridade se o usuário a informou, e qualquer
+   formato já escolhido.
 2. Consulte o contexto disponível (por exemplo, arquivos e convenções do
    projeto) para confirmar fatos úteis. Não trate inferências como decisões do
    usuário.
@@ -42,10 +43,22 @@ recomendação em decisão aprovada.
    relato original relevantes. Se uma informação necessária estiver ausente,
    faça uma pergunta objetiva ou marque-a como pendente; não invente resposta,
    escopo, prioridade, estimativa, responsável ou aceite.
-5. Apresente o rascunho para revisão. Crie, publique ou altere uma issue remota
+5. Aplique a regra de prioridade da seção seguinte. Issue nova só para P0/P1.
+6. Apresente o rascunho para revisão. Crie, publique ou altere uma issue remota
    somente quando o usuário tiver pedido essa ação; antes de publicar, mantenha
    as escolhas de conteúdo e modelo feitas pelo usuário. Se a escolha ainda
-   depender de uma resposta, não publique.
+   depender de uma resposta, não publique. P2/P3 seguem o backlog mesmo quando
+   o usuário pediu para criar a issue, salvo pedido explícito de abrir mesmo
+   assim.
+
+## Prioridade
+
+Issue nova só para P0 ou P1. P2 e P3 vão para o backlog, salvo pedido
+explícito do usuário para abrir mesmo assim.
+
+Use a prioridade que o usuário informou. Não invente P0, P1, P2 ou P3.
+Se a prioridade estiver ausente, pergunte antes de abrir a issue. Pedido
+genérico para criar a issue não autoriza abrir P2 ou P3.
 
 ## Limites de decisão
 
@@ -59,5 +72,6 @@ recomendação em decisão aprovada.
   não dite a solução técnica.
 - Preserve o relato original quando houver valor em manter a formulação exata;
   organize os demais campos sem alterar seu sentido.
-- Esta skill prepara e encaminha issues. Ela não inicia a implementação nem
-  ativa o workflow `$code-flow` por conta própria.
+- Não abra issue nova para P2 ou P3 sem pedido explícito do usuário; nesse
+  caso o destino é o backlog.
+- Esta skill prepara e encaminha issues. Ela não inicia a implementação.
