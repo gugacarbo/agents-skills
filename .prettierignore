@@ -1,3 +1,5 @@
 # Índices gerados por scripts/docs-check --emit-index
 docs/adr/README.md
 docs/specs/README.md
+# Eval evidence is inspectable record, not source to reformat
+skills/*/evals/results/**

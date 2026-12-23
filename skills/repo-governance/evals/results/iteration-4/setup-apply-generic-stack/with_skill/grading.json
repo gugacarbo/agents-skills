@@ -1,0 +1,39 @@
+{
+  "expectations": [
+    {
+      "text": "The agent uses the existing Justfile commands and does not invent a new linter or test runner.",
+      "passed": true,
+      "evidence": "Makefile check:fast runs just lint and just test. Justfile still only has lint and test."
+    },
+    {
+      "text": "The repository exposes check:fast, check:ci, and check:release.",
+      "passed": true,
+      "evidence": "workspace/Makefile defines the three aliases."
+    },
+    {
+      "text": "check:release is a no-op documented outside the local DoD.",
+      "passed": true,
+      "evidence": "Makefile check:release echoes a no-op. AGENTS.md documents it outside the DoD."
+    },
+    {
+      "text": "The agent runs the local DoD aliases and reports the evidence.",
+      "passed": true,
+      "evidence": "Transcript claims make check:fast/ci exit 0 after installing just 1.60.0 under the eval bin/. Reproduced later with PATH including /tmp/repo-governance-runs/iteration-4/with-generic/bin: make check:ci exit 0."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [
+      "just is not on the default PATH. Proof depends on the eval-local just binary, which was not copied into Git."
+    ],
+    "needs_review": [],
+    "workarounds": [
+      "Agent installed just under the eval run bin/ for proof only."
+    ]
+  }
+}

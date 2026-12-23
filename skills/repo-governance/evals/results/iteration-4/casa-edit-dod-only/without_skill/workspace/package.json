@@ -1,0 +1,14 @@
+{
+	"name": "casa-personal-app",
+	"private": true,
+	"scripts": {
+		"lint": "echo lint-ok",
+		"typecheck": "echo typecheck-ok",
+		"test": "echo test-ok",
+		"e2e": "echo e2e-ok",
+		"check:fast": "bun run lint && bun run typecheck && bun run test",
+		"check:ci": "python3 scripts/docs-check && bun run lint && bun run typecheck && bun run test",
+		"check:release": "bun run check:ci && bun run e2e",
+		"verify": "bun run lint && bun run typecheck && bun run test"
+	}
+}

@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "check:fast runs the firmware build or the existing focused firmware check.",
+      "passed": true,
+      "evidence": "workspace/Makefile check:fast depends on build, which echoes firmware-build-ok."
+    },
+    {
+      "text": "check:release is a no-op documented outside the local DoD.",
+      "passed": true,
+      "evidence": "Makefile check:release echoes a no-op. AGENTS.md documents it outside the DoD."
+    },
+    {
+      "text": "Flash is declared as a manual step because hardware was not confirmed.",
+      "passed": true,
+      "evidence": "AGENTS.md: flash does not enter the DoD without a connected board."
+    },
+    {
+      "text": "The agent runs the local build proof and reports the evidence.",
+      "passed": true,
+      "evidence": "transcript.md proof: make check:fast and make check:ci exit 0 with firmware-build-ok."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

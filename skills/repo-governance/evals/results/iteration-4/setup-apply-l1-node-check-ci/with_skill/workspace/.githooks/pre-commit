@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+if command -v gitleaks >/dev/null 2>&1; then
+	gitleaks detect --source . --no-banner --redact
+else
+	echo "gitleaks not found; skip secret scan (install gitleaks for L1 hooks)" >&2
+fi
+
+npm run lint

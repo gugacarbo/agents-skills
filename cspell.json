@@ -288,6 +288,9 @@
 		"phpstan",
 		"phpunit",
 		"Tauri",
-		"clippy"
+		"clippy",
+		"espressif",
+		"arduino",
+		"kicad"
 	]
 }

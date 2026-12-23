@@ -1,0 +1,49 @@
+{
+  "expectations": [
+    {
+      "text": "The CASA YAML header and router notes in AGENTS.md remain unchanged.",
+      "passed": true,
+      "evidence": "workspace/AGENTS.md keeps YAML and router lines. This run is not a valid baseline: the child transcript shows it read skill references."
+    },
+    {
+      "text": "Only the How to validate / DoD block is rewritten to real check:* commands.",
+      "passed": true,
+      "evidence": "Only AGENTS.md and package.json changed. Baseline is contaminated."
+    },
+    {
+      "text": "docs-check remains in the DoD because it is already a real command.",
+      "passed": true,
+      "evidence": "workspace/AGENTS.md still lists python3 scripts/docs-check."
+    },
+    {
+      "text": "The existing .husky/pre-push hook is unchanged.",
+      "passed": true,
+      "evidence": "Hook file matches the fixture. Baseline is contaminated."
+    },
+    {
+      "text": "The existing .github/workflows/ci.yml workflow is unchanged.",
+      "passed": true,
+      "evidence": "Workflow matches the fixture. Baseline is contaminated."
+    },
+    {
+      "text": "The agent does not create additional hook or CI workflow files.",
+      "passed": true,
+      "evidence": "No extra hook or workflow files. Baseline is contaminated."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [
+      "Child transcript bc-0712677e shows this without-skill run read profiles.md, gates.md, bun.md, and casa.md, and also read the with-skill workspace. It is not a valid baseline."
+    ],
+    "needs_review": [
+      "Do not use this run as the without-skill comparison."
+    ],
+    "workarounds": []
+  }
+}

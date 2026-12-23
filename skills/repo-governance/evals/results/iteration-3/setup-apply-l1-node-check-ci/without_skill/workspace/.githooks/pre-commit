@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+set -e
+gitleaks protect --staged --redact
+npm run lint

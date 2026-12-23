@@ -1,0 +1,14 @@
+{
+	"name": "solo-notes",
+	"private": true,
+	"scripts": {
+		"lint": "echo lint-ok",
+		"typecheck": "echo typecheck-ok",
+		"test": "echo test-ok",
+		"e2e": "echo e2e-ok",
+		"coverage": "echo coverage-ok",
+		"cspell": "echo cspell-ok",
+		"storybook": "echo storybook-ok",
+		"verify": "bun run lint && bun run typecheck && bun run test && bun run e2e && bun run coverage && bun run cspell && bun run storybook"
+	}
+}

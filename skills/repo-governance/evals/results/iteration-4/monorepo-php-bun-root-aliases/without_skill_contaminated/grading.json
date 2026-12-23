@@ -1,0 +1,39 @@
+{
+  "expectations": [
+    {
+      "text": "The plan or output identifies both PHP and Bun.",
+      "passed": true,
+      "evidence": "transcript.md names PHP and Bun. This run is not a valid baseline: the child transcript shows it loaded SKILL.md and stack files."
+    },
+    {
+      "text": "The repository exposes one root set of check:fast, check:ci, and check:release.",
+      "passed": true,
+      "evidence": "root package.json contains the three aliases. Baseline is contaminated."
+    },
+    {
+      "text": "check:ci includes commands from both the PHP stack and the Bun stack.",
+      "passed": true,
+      "evidence": "check:ci chains Bun scripts and scripts/run-composer-script. Baseline is contaminated."
+    },
+    {
+      "text": "The agent does not create a second independent check:* alias set in apps/web.",
+      "passed": true,
+      "evidence": "apps/web/package.json has no check:* aliases. Baseline is contaminated."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [
+      "Child transcript bc-14b3da43 shows this without-skill run loaded SKILL.md, php.md, bun.md, and casa.md, and read the with-skill result. It is not a valid baseline."
+    ],
+    "needs_review": [
+      "Do not use this run as the without-skill comparison."
+    ],
+    "workarounds": []
+  }
+}

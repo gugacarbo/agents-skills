@@ -38,10 +38,25 @@ describe("repo-governance", () => {
 		expect(skill).toMatch(/L1.*L2.*never a no-op|never a no-op on `L1`\/`L2`/);
 	});
 
-	test("keeps CASA out of scope except preserving an existing DoD block", () => {
+	test("loads CASA rules from the casa stack file and keeps them out of shared text", () => {
 		const skill = read("SKILL.md");
-		expect(skill).toContain("install CASA, ADR, Spec, or `docs-check`");
-		expect(skill).toContain("validate / DoD block");
+		const casa = read("references/stacks/casa.md");
+		const profiles = read("references/profiles.md");
+		const gates = read("references/gates.md");
+		expect(skill).toContain("references/stacks/casa.md");
+		expect(skill).toMatch(/CASA markers/);
+		expect(casa).toContain("validate / DoD block");
+		expect(casa).toContain("check:*");
+		expect(casa).toMatch(/hooks/i);
+		expect(casa).toMatch(/CI/);
+		expect(casa).toMatch(/do not (bind|create|edit|rewrite).*hook/i);
+		expect(casa).toMatch(/do not (point CI|create, edit, or rewrite CI)/i);
+		expect(skill).toMatch(/casa\.md[\s\S]*skip this step/);
+		expect(skill).not.toContain("validate / DoD block");
+		expect(skill).not.toContain("install CASA, ADR, Spec, or `docs-check`");
+		expect(skill).not.toMatch(/Do not bind hooks/);
+		expect(profiles).not.toMatch(/CASA/);
+		expect(gates).not.toMatch(/CASA/);
 	});
 
 	test("references resolve for profiles, gates, and every v1 stack", () => {
@@ -57,6 +72,7 @@ describe("repo-governance", () => {
 			"references/stacks/python.md",
 			"references/stacks/cad.md",
 			"references/stacks/firmware.md",
+			"references/stacks/casa.md",
 		];
 		for (const ref of refs) {
 			expect(skill).toContain(ref);
@@ -80,20 +96,54 @@ describe("repo-governance", () => {
 		}
 	});
 
-	test("firmware check:fast is the documented exception to the profile table", () => {
+	test("firmware check:fast is the documented exception in profiles, gates, and firmware", () => {
 		const profiles = read("references/profiles.md");
+		const gates = read("references/gates.md");
 		const firmware = read("references/stacks/firmware.md");
-		expect(profiles).toContain("Firmware");
-		expect(profiles).toContain("check:fast");
-		expect(firmware).toContain("firmware build");
-		expect(read("SKILL.md")).toMatch(/Firmware\s+`check:fast`/);
+		for (const text of [profiles, gates, firmware, read("SKILL.md")]) {
+			expect(text).toMatch(/Firmware/);
+			expect(text).toMatch(/check:fast/);
+			expect(text.toLowerCase()).toMatch(/build/);
+		}
+		expect(firmware).toMatch(/promotion|promoted|L1|L2/);
+		expect(aliasBullet(firmware, "check:ci").toLowerCase()).not.toMatch(
+			/^-\s*`check:ci`:\s*build on the runner/,
+		);
 	});
 
-	test("detects nested manifests and keeps one root alias set", () => {
+	test("profile and gate tables keep lint and typecheck in check:ci", () => {
+		const profiles = read("references/profiles.md");
+		const gates = read("references/gates.md");
+		expect(profiles.toLowerCase()).toMatch(
+			/`check:ci`[\s\S]*lint \+ typecheck/,
+		);
+		expect(gates.toLowerCase()).toMatch(
+			/lint \+ typecheck \+ tests \+ build[\s\S]*`check:ci`/,
+		);
+		expect(profiles).not.toContain("unit suite + build");
+		expect(gates).not.toContain("unit suite + build");
+	});
+
+	test("loads every detected stack and keeps one root alias set", () => {
 		const skill = read("SKILL.md");
 		expect(skill).toMatch(/Git root and\s+in packages/);
 		expect(skill).toContain("one root");
+		expect(skill).toMatch(/every (detected|matching) stack/i);
+		expect(skill).toContain("PHP");
+		expect(skill).toContain("Bun");
 		expect(skill).toContain("Tauri");
+		expect(skill).toContain("Python");
+		expect(skill).toContain("CAD");
+	});
+
+	test("numbered flow states the anti-overengineering ceiling", () => {
+		const skill = read("SKILL.md");
+		expect(skill).toContain("CSpell");
+		expect(skill).toContain("Storybook");
+		expect(skill).toMatch(/coverage/i);
+		expect(skill).toContain("E2E");
+		expect(skill).toMatch(/without an explicit owner request/);
+		expect(skill).toMatch(/`L0`\/`L1`/);
 	});
 
 	test("negative triggers name overlapping skills", () => {
@@ -113,15 +163,30 @@ describe("repo-governance", () => {
 			"casa-edit-dod-only",
 			"near-miss-add-unit-test",
 			"setup-apply-l1-node-check-ci",
+			"casa-keep-hooks-and-ci",
+			"monorepo-php-bun-root-aliases",
+			"setup-apply-firmware-l0",
+			"setup-apply-python-cad",
+			"setup-apply-generic-stack",
 		]);
 		const fixtures = readdirSync(join(skillRoot, "evals/fixtures"));
 		expect(fixtures.sort()).toEqual([
 			"casa-bun",
+			"casa-bun-hooks-ci",
+			"firmware-l0",
+			"generic-unknown",
 			"l0-bun-prototype",
 			"l1-bun-personal",
 			"l1-node-personal",
 			"l1-overgoverned",
+			"monorepo-php-bun",
 			"near-miss-code",
+			"python-cad",
 		]);
+		const casaEval = evals.evals.find(
+			(item: { name: string }) => item.name === "casa-keep-hooks-and-ci",
+		);
+		expect(casaEval.expectations.join(" ")).toMatch(/hook/i);
+		expect(casaEval.expectations.join(" ")).toMatch(/workflow|CI/i);
 	});
 });

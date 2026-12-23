@@ -1,0 +1,10 @@
+{
+	"name": "shop-web",
+	"private": true,
+	"scripts": {
+		"lint": "echo bun-lint-ok",
+		"typecheck": "echo bun-typecheck-ok",
+		"test": "echo bun-test-ok",
+		"build": "echo bun-build-ok"
+	}
+}

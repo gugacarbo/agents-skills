@@ -5,14 +5,14 @@ tools above the chosen profile unless the owner explicitly asks.
 
 ## By profile
 
-| Gate                                                                 | `L0`             | `L1`                                                            | `L2`                     |
-| -------------------------------------------------------------------- | ---------------- | --------------------------------------------------------------- | ------------------------ |
-| lint + typecheck + focused tests (`check:fast`)                      | yes              | yes                                                             | yes                      |
-| unit suite + build (`check:ci`)                                      | optional / build | yes                                                             | yes                      |
-| gitleaks                                                             | hooks            | hooks                                                           | hooks + CI secret scan   |
-| integration / contract tests                                         | no               | no                                                              | `check:ci`               |
-| E2E, Storybook browser, strict coverage, CSpell, cross-platform pack | no               | `check:release` only if the owner asks or the artifact needs it | `main` / release         |
-| visual capture / Storybook                                           | no               | only if the profile asks                                        | only if the profile asks |
+| Gate                                                                                                                          | `L0`                                      | `L1`                                                            | `L2`                     |
+| ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------- | ------------------------ |
+| lint + typecheck + focused tests (`check:fast`); Firmware `check:fast` is the build or the focused check the repo already has | yes                                       | yes                                                             | yes                      |
+| lint + typecheck + tests + build when those commands exist (`check:ci`)                                                       | optional; firmware `L0` may be build only | yes                                                             | yes                      |
+| gitleaks                                                                                                                      | hooks                                     | hooks                                                           | hooks + CI secret scan   |
+| integration / contract tests                                                                                                  | no                                        | no                                                              | `check:ci`               |
+| E2E, Storybook browser, strict coverage, CSpell, cross-platform pack                                                          | no                                        | `check:release` only if the owner asks or the artifact needs it | `main` / release         |
+| visual capture / Storybook                                                                                                    | no                                        | only if the profile asks                                        | only if the profile asks |
 
 Default anti-overengineering: do not configure CSpell, Storybook tests,
 blocking coverage, or E2E on pre-push for `L0`/`L1` without an explicit owner

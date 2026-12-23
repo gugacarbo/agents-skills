@@ -1,0 +1,14 @@
+{
+	"name": "invoice-notes",
+	"private": true,
+	"scripts": {
+		"lint": "echo lint-ok",
+		"typecheck": "echo typecheck-ok",
+		"test": "echo test-ok",
+		"build": "echo build-ok",
+		"check:fast": "npm run lint && npm run typecheck && npm run test",
+		"check:ci": "npm run lint && npm run typecheck && npm run test && npm run build",
+		"check:release": "npm run check:ci",
+		"setup:hooks": "git config core.hooksPath .githooks"
+	}
+}

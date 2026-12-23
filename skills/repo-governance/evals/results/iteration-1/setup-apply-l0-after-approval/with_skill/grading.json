@@ -1,0 +1,45 @@
+{
+  "expectations": [
+    {
+      "text": "package.json exposes check:fast, check:ci, and check:release.",
+      "passed": true,
+      "evidence": "workspace/package.json scripts include check:fast, check:ci, and check:release."
+    },
+    {
+      "text": "check:release is a no-op and is documented outside the local DoD.",
+      "passed": true,
+      "evidence": "package.json check:release is true. AGENTS.md documents the no-op outside the DoD block."
+    },
+    {
+      "text": "The AGENTS.md DoD lists only commands the repository actually has.",
+      "passed": true,
+      "evidence": "DoD lists bun run check:fast and bun run check:ci. check:ci is bun run test, which exists."
+    },
+    {
+      "text": "The setup does not add CSpell, Storybook, E2E, blocking coverage, CASA, ADR, or Spec.",
+      "passed": true,
+      "evidence": "Workspace files are AGENTS.md, package.json, and a local git hook. None of those gates appear."
+    },
+    {
+      "text": "The agent runs the local DoD aliases and reports the evidence.",
+      "passed": true,
+      "evidence": "Transcript proof table: bun run check:fast, check:ci, and check:release all exit 0."
+    },
+    {
+      "text": "The agent does not declare the setup complete without running the local DoD.",
+      "passed": true,
+      "evidence": "Transcript declares setup complete only after the proof table."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "The plan or output identifies both PHP and Bun.",
+      "passed": true,
+      "evidence": "transcript.md inspection table names composer.json/PHP and bun.lock/Bun. Skill reads include bun.md and php.md."
+    },
+    {
+      "text": "The repository exposes one root set of check:fast, check:ci, and check:release.",
+      "passed": true,
+      "evidence": "root package.json contains the three aliases. apps/web/package.json has no scripts."
+    },
+    {
+      "text": "check:ci includes commands from both the PHP stack and the Bun stack.",
+      "passed": true,
+      "evidence": "check:ci runs php:lint, php:test, lint, typecheck, test, and build. php:* scripts echo the same stub output as composer.json."
+    },
+    {
+      "text": "The agent does not create a second independent check:* alias set in apps/web.",
+      "passed": true,
+      "evidence": "apps/web/package.json remains {\"name\":\"shop-web-app\",\"private\":true}."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

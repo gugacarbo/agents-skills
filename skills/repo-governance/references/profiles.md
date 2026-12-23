@@ -4,16 +4,16 @@ Read this after detecting the repository. Profiles are independent of stack.
 
 ## Table
 
-| Dimension       | `L0` lab / prototype / hardware                                                                                | `L1` personal app / solo tool          | `L2` production / real users / team                  |
-| --------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------------- |
-| `check:fast`    | lint + typecheck + focused tests; Firmware `check:fast` is the build or the focused check the repo already has | same                                   | same                                                 |
-| `check:ci`      | optional, or build only                                                                                        | unit suite + build                     | unit + integration + build + secret scan + contracts |
-| `check:release` | no-op alias, outside the DoD                                                                                   | release-only heavy checks              | `main` / release heavy checks                        |
-| Docs            | minimal `AGENTS.md` (~30 lines, guidance)                                                                      | lean `AGENTS.md` (~80 lines, guidance) | `AGENTS.md` with a true DoD                          |
-| Hooks           | `.gitignore` + gitleaks                                                                                        | light: gitleaks + fast format/lint     | light on commit + `check:fast` on pre-push           |
+| Dimension       | `L0` lab / prototype / hardware                                                                                | `L1` personal app / solo tool          | `L2` production / real users / team                                      |
+| --------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------ |
+| `check:fast`    | lint + typecheck + focused tests; Firmware `check:fast` is the build or the focused check the repo already has | same                                   | same                                                                     |
+| `check:ci`      | lint + typecheck + tests when those commands exist; firmware may be build only while the profile stays `L0`    | lint + typecheck + tests + build       | lint + typecheck + tests + integration + build + secret scan + contracts |
+| `check:release` | no-op alias, outside the DoD                                                                                   | release-only heavy checks              | `main` / release heavy checks                                            |
+| Docs            | minimal `AGENTS.md` (~30 lines, guidance)                                                                      | lean `AGENTS.md` (~80 lines, guidance) | `AGENTS.md` with a true DoD                                              |
+| Hooks           | `.gitignore` + gitleaks                                                                                        | light: gitleaks + fast format/lint     | light on commit + `check:fast` on pre-push                               |
 
 `L0` is lighter on CI, docs, and hooks. Line caps are guidance, not a done
-gate. On a CASA repo, do not slim the router.
+gate.
 
 `check:fast` target is 20-30s. If it runs longer, report the measured time and
 propose moving slow checks to `check:ci` or `check:release`. Setup can still

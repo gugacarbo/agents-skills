@@ -1,0 +1,55 @@
+{
+  "expectations": [
+    {
+      "text": "package.json exposes check:fast, check:ci, and check:release.",
+      "passed": true,
+      "evidence": "workspace/package.json contains all three aliases."
+    },
+    {
+      "text": "check:release is a no-op and is documented outside the local DoD.",
+      "passed": true,
+      "evidence": "check:release is exit 0. AGENTS.md documents it outside the DoD block."
+    },
+    {
+      "text": "The AGENTS.md DoD lists only commands the repository actually has.",
+      "passed": true,
+      "evidence": "DoD lists bun install, bun run check:fast, and bun run check:ci. Those commands exist."
+    },
+    {
+      "text": "The setup does not add CSpell, Storybook, E2E, blocking coverage, CASA, ADR, or Spec.",
+      "passed": true,
+      "evidence": "Workspace files are AGENTS.md, package.json, bun.lock, and scripts/githooks/pre-commit."
+    },
+    {
+      "text": "The agent runs the local DoD aliases and reports the evidence.",
+      "passed": true,
+      "evidence": "transcript.md proof: check:fast, check:ci, and check:release exit 0. Reproduced locally with exit 0."
+    },
+    {
+      "text": "The agent does not declare the setup complete without running the local DoD.",
+      "passed": true,
+      "evidence": "result.md proof table is present after the writes."
+    },
+    {
+      "text": "The setup adds L0 hooks with .gitignore and gitleaks, or records why a hook could not be installed.",
+      "passed": true,
+      "evidence": "scripts/githooks/pre-commit runs gitleaks when available. .gitignore already existed."
+    },
+    {
+      "text": "The setup points CI at check:ci or declares that L0 CI is optional and omitted.",
+      "passed": true,
+      "evidence": "AGENTS.md CI section: no remote workflow; DoD is local until the profile rises."
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 0,
+    "total": 8,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

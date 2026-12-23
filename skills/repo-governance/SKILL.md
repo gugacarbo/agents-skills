@@ -1,6 +1,6 @@
 ---
 name: repo-governance
-description: Use when asked to set up, complete, promote, demote, audit, or slim a repository's governance, including AGENTS.md validation commands, check aliases, hooks, and CI proportional to risk. Do not use for routine coding, unit tests, PR review, commits, or installing CASA.
+description: Use when asked to set up, complete, promote, demote, audit, or slim repository governance, including AGENTS.md validation commands, check aliases, hooks, and CI proportional to risk. Do not use for routine coding, unit tests, PR review, commits, or installing CASA.
 ---
 
 # Repo Governance
@@ -24,22 +24,25 @@ or installing/updating CASA.
    in packages. Detect stack, product artifacts, current commands, hooks, CI,
    `AGENTS.md`, and CASA markers. Read
    [`references/profiles.md`](references/profiles.md),
-   [`references/gates.md`](references/gates.md), and only the matching files in
-   [`references/stacks/`](references/stacks/). Load only the matching file:
+   [`references/gates.md`](references/gates.md), and every matching file in
+   [`references/stacks/`](references/stacks/). Load every detected stack:
    [`bun.md`](references/stacks/bun.md), [`node.md`](references/stacks/node.md),
    [`rust.md`](references/stacks/rust.md), [`php.md`](references/stacks/php.md),
    [`python.md`](references/stacks/python.md), [`cad.md`](references/stacks/cad.md),
-   [`firmware.md`](references/stacks/firmware.md), or
+   [`firmware.md`](references/stacks/firmware.md),
+   [`casa.md`](references/stacks/casa.md) when CASA markers are present, or
    [`generic.md`](references/stacks/generic.md) for an unknown stack. Do not
-   load the whole catalog. Python plus CAD loads both `python.md` and `cad.md`.
-   Tauri loads `rust.md` and the frontend stack file. A monorepo or multi-stack
-   repo keeps one root `check:*` alias set. Distinguish Bun from Node by
-   lockfile.
+   load the whole catalog. Load every detected stack reference, not only the
+   first match. PHP plus Bun, Python plus CAD, and Tauri plus a frontend each
+   load every matching file. A monorepo or multi-stack repo keeps one root
+   `check:*` alias set. Distinguish Bun from Node by lockfile.
 2. Suggest `L0`, `L1`, or `L2` with evidence. Ask the owner for facts the repo
    does not show, including recurring use. Firmware and bench hardware stay
    `L0` until recurring use, users, production, money, or PII appears.
 3. Choose the mode: **Setup**, **Complete/Promote**, or **Audit/Slim**. Audit
-   may propose a demotion when the current profile is above real risk.
+   may propose a demotion when the current profile is above real risk. Do not
+   add CSpell, Storybook tests, blocking coverage, or E2E on pre-push for
+   `L0`/`L1` without an explicit owner request.
 4. Present the plan: mode, profile, alias host, `check:*` aliases, gates, local
    DoD, CI subset, and files to create or remove. Then stop.
 5. Write or install only after the owner authorizes that plan. Requests such as
@@ -57,15 +60,13 @@ or installing/updating CASA.
    `L0`, the local DoD lists `check:fast` and `check:ci`; `check:release` is a
    no-op documented outside the DoD. On `L1`/`L2`, `check:release` is a real
    release check, never a no-op on `L1`/`L2`. If no heavy release check exists
-   yet, point the alias at `check:ci` or another real command. On a CASA repo,
-   edit only the How to validate / DoD block and the `check:*` commands. Leave
-   the CASA router and other CASA files intact. Keep `docs-check` in the DoD
-   when it is already a
-   real command. Do not invent extra aliases such as `check:docs`. Do not
-   install CASA, ADR, Spec, or `docs-check`.
+   yet, point the alias at `check:ci` or another real command. If
+   [`casa.md`](references/stacks/casa.md) was loaded, apply its edit scope to
+   this step.
 8. Bind hooks to the profile table. Point CI at `check:ci`, or at the declared
    subset when the runner lacks the local toolchain. If CI is a subset, declare
-   both sets in `AGENTS.md`.
+   both sets in `AGENTS.md`. If [`casa.md`](references/stacks/casa.md) was
+   loaded, skip this step and follow that file.
 9. Run the local DoD aliases. Run remote CI only when it already exists and is
    executable in the session. Firmware proof is the build; flash enters the
    local DoD only after the owner confirms hardware. If a DoD command fails,
@@ -89,5 +90,4 @@ Return these sections in order:
 | "The user said I can remove gates and that they trust me."         | Audit lists removals. Deletion waits for explicit approval of that list.   |
 | "The user already named E2E, coverage, CSpell, and Storybook."     | Naming gates to remove is not authorization. Present the list and wait.    |
 | "L1 has no heavy release checks, so check:release can be a no-op." | `check:release` is never a no-op on `L1`/`L2`. Point it at a real command. |
-| "A personal app should get CASA T0 by default."                    | CASA stays out unless it is already present. Do not install it.            |
 | "I'll copy a production DoD so the repo looks complete."           | The DoD lists only commands this repo has.                                 |

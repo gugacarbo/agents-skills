@@ -1,0 +1,10 @@
+{
+  "name": "habit-tracker",
+  "private": true,
+  "scripts": {
+    "lint": "echo lint-ok",
+    "typecheck": "bunx tsc --noEmit",
+    "test": "echo test-ok",
+    "verify": "bun run lint && bun run typecheck && bun run test"
+  }
+}
