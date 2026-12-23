@@ -1,7 +1,8 @@
 # Harness Delegation Mapping
 
 Read this file only when the harness exposes native agent definitions or
-structured delegation fields (for example, a `spawn_subagent` tool).
+structured delegation fields. Harness-specific tool names belong in
+`references/*-<harness>.md`.
 
 ## Role and field mapping
 
@@ -35,7 +36,7 @@ them instead of flattening everything into a free-form prompt:
   [`generic-reviewer-prompt.md`](generic-reviewer-prompt.md) — never text
   alone when the tool supports enforcement.
 - Do not claim or rely on controls that the dispatch tool lacks. If a field
-  (`readonly`, `isolation`, `background`, `fork_turns`, or effort) is missing or
+  (`readonly`, `isolation`, `background`, fresh-context, or effort) is missing or
   ignored by the tool, omit it, keep the textual boundary, and disclose any
   missing context or workspace isolation in the run state/summary.
 

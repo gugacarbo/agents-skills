@@ -53,7 +53,7 @@ bun run deploy   # gera e SUBSTITUI ~/.agents/skills inteiro
 ```bash
 bun run test            # exit 0
 bun run build           # artefatos publicados válidos
-bun run skills-check    # grafo, frontmatter e nomes reservados das skills
+bun run skills-check    # grafo, frontmatter, teto, description e inventário
 bun run verify          # gate completo; o CI roda em cada PR
 ```
 

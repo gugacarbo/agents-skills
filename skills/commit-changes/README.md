@@ -19,12 +19,12 @@ de risco ou ambiguidade reais.
 
 ## Escopo
 
-| Pedido | Escopo |
-| --- | --- |
-| caminhos nomeados | somente esses caminhos |
-| `all`, `--all`, `tudo` ou equivalente | worktree inteira |
-| `commit isso` após uma implementação | arquivos do trabalho recente |
-| nenhum contexto utilizável | worktree inteira |
+| Pedido                                | Escopo                       |
+| ------------------------------------- | ---------------------------- |
+| caminhos nomeados                     | somente esses caminhos       |
+| `all`, `--all`, `tudo` ou equivalente | worktree inteira             |
+| `commit isso` após uma implementação  | arquivos do trabalho recente |
+| nenhum contexto utilizável            | worktree inteira             |
 
 Alterações alheias ao escopo permanecem intactas.
 
@@ -68,7 +68,7 @@ bun evals/run-evals.mjs \
   --configuration candidate \
   --skill . \
   --output /tmp/commit-changes-evals \
-  --model gpt-5.4-mini \
+  --model <model-id> \
   --reasoning medium
 ```
 

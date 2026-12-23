@@ -1,6 +1,6 @@
 ---
 name: orchestrate-review
-description: Use only for an explicit review request of a PR, branch, commit range, diff or implementation, or explicit invocation. Do not activate for implementation, PR preparation, routine validation or discussion of this skill.
+description: Use only for an explicit review of a PR, branch, commit range, or diff. Do not use for implementation, PR preparation, routine validation, or UI review; use web-design-guidelines.
 ---
 
 # Orchestrate Review

@@ -1,6 +1,6 @@
 ---
 name: watch-ci
-description: Use when asked to watch, monitor, follow or wait for the CI, checks, jobs, Actions or pipeline of a pull request ("monitora o CI", "acompanha os checks do PR", "espera o PR ficar verde", "me avisa se algum job falhar"), or when another skill reaches a step that waits for PR CI. Do not use just because a PR was opened, for local test runs, or to read an already finished run's log.
+description: Use when asked to watch or wait for pull request CI checks. Do not use just because a PR opened, for local tests, or to read a finished log.
 ---
 
 # Watch CI
@@ -48,7 +48,8 @@ context and model calls while nothing changes.
    switching the watched head. Add `--fail-fast` only when the user
    wants to hear about the first failure before the rest finish, or a single
    failure already settles the next action. How to do this in each harness:
-   [`harness-mapping.md`](harness-mapping.md).
+   [`harness-mapping.md`](harness-mapping.md). Load
+   [harness tools](references/tools-claude.md) only on that harness.
 3. **End the turn** with `aguardando CI` / `waiting for CI`: PR, pinned SHA,
    failures already seen, pending checks. Without notify-on-exit, say the result will not arrive by
    itself and stop; do not promise to come back.

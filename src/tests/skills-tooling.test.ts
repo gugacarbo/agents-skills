@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
+import { symlinkSync } from "node:fs";
 import { join } from "node:path";
 import {
 	cleanup,
+	ensureDir,
 	expectExists,
 	expectFailure,
 	expectSuccess,
@@ -24,7 +26,7 @@ describe("skill authoring tooling", () => {
 					newSkill,
 					"sample-skill",
 					"--description",
-					"Use when testing the scaffold.",
+					"Use when testing the scaffold. Do not use for production deploys.",
 					"--with-tests",
 					"--root",
 					root,
@@ -60,6 +62,25 @@ describe("skill authoring tooling", () => {
 		}
 	});
 
+	test("new-skill rejects a description without a negative trigger", () => {
+		const root = makeTempDir("new-skill-description-test");
+		try {
+			expectFailure(
+				run([
+					"python3",
+					newSkill,
+					"sample-skill",
+					"--description",
+					"Use when testing the scaffold.",
+					"--root",
+					root,
+				]),
+			);
+		} finally {
+			cleanup(root);
+		}
+	});
+
 	test("skills-check reports invalid metadata and reserved directories", () => {
 		const root = makeTempDir("skills-check-metadata-test");
 		try {
@@ -86,7 +107,7 @@ describe("skill authoring tooling", () => {
 			const skill = join(root, "skills", "sample");
 			write(
 				join(skill, "SKILL.md"),
-				"---\nname: sample\ndescription: Use when testing generated caches.\n---\n\nSee [tool](eval-viewer/tool.py).\n",
+				"---\nname: sample\ndescription: Use when testing generated caches. Do not use for production deploys.\n---\n\nSee [tool](eval-viewer/tool.py).\n",
 			);
 			write(join(skill, "eval-viewer", "tool.py"), "print('ok')\n");
 			write(
@@ -100,5 +121,140 @@ describe("skill authoring tooling", () => {
 		} finally {
 			cleanup(root);
 		}
+	});
+
+	test("skills-check fails on a SKILL.md over the default line ceiling", () => {
+		const root = makeTempDir("skills-check-ceiling-test");
+		try {
+			const skill = join(root, "skills", "sample");
+			const body = Array.from({ length: 160 }, (_, i) => `Line ${i}`).join(
+				"\n",
+			);
+			write(
+				join(skill, "SKILL.md"),
+				`---\nname: sample\ndescription: Use when testing the line ceiling. Do not use for production deploys.\n---\n\n${body}\n`,
+			);
+
+			const result = run(["python3", skillsCheck, "--root", root]);
+			expect(result.exitCode & 32).toBe(32);
+			expect(result.stdout).toContain("SKILL.md com");
+			expect(result.stdout).toContain("teto");
+		} finally {
+			cleanup(root);
+		}
+	});
+
+	test("skills-check fails when a description is long or missing a negative trigger", () => {
+		const root = makeTempDir("skills-check-description-test");
+		try {
+			write(
+				join(root, "skills", "sample", "SKILL.md"),
+				"---\nname: sample\ndescription: Use when testing a description that rambles past the short trigger budget with extra procedure words that belong in the body rather than in a catalog listing of skills.\n---\n\n# Sample\n",
+			);
+
+			const result = run(["python3", skillsCheck, "--root", root]);
+			expect(result.exitCode & 32).toBe(32);
+			expect(result.stdout).toContain("description");
+		} finally {
+			cleanup(root);
+		}
+	});
+
+	test("skills-check fails when shared skill text names a harness-specific tool", () => {
+		const root = makeTempDir("skills-check-portability-test");
+		try {
+			write(
+				join(root, "skills", "sample", "SKILL.md"),
+				"---\nname: sample\ndescription: Use when testing portability. Do not use for production deploys.\n---\n\nCall spawn_subagent to start work.\n",
+			);
+
+			const result = run(["python3", skillsCheck, "--root", root]);
+			expect(result.exitCode & 32).toBe(32);
+			expect(result.stdout).toContain("harness");
+		} finally {
+			cleanup(root);
+		}
+	});
+
+	test("skills-check allows harness-specific names in references/*-<harness>.md", () => {
+		const root = makeTempDir("skills-check-harness-ref-test");
+		try {
+			write(
+				join(root, "skills", "sample", "SKILL.md"),
+				"---\nname: sample\ndescription: Use when testing harness references. Do not use for production deploys.\n---\n\nRead [tools](references/tools-claude.md) only on that harness.\n",
+			);
+			write(
+				join(root, "skills", "sample", "references", "tools-claude.md"),
+				"Use spawn_subagent on this harness.\n",
+			);
+
+			expectSuccess(run(["python3", skillsCheck, "--root", root]));
+		} finally {
+			cleanup(root);
+		}
+	});
+
+	test("skills-check fails on a broken symlink", () => {
+		const root = makeTempDir("skills-check-symlink-test");
+		try {
+			write(
+				join(root, "skills", "sample", "SKILL.md"),
+				"---\nname: sample\ndescription: Use when testing broken links. Do not use for production deploys.\n---\n\n# Sample\n",
+			);
+			ensureDir(join(root, "skills", "sample", "references"));
+			symlinkSync(
+				"missing.md",
+				join(root, "skills", "sample", "references", "gone.md"),
+			);
+
+			const result = run(["python3", skillsCheck, "--root", root]);
+			expect(result.exitCode & 64).toBe(64);
+			expect(result.stdout).toContain("SYMLINK");
+		} finally {
+			cleanup(root);
+		}
+	});
+
+	test("skills-check fails when the same skill name diverges across harness trees", () => {
+		const root = makeTempDir("skills-check-divergence-test");
+		try {
+			write(
+				join(root, "skills", "sample", "SKILL.md"),
+				"---\nname: sample\ndescription: Use when testing divergence. Do not use for production deploys.\n---\n\ncanonical\n",
+			);
+			write(
+				join(root, ".claude", "skills", "sample", "SKILL.md"),
+				"---\nname: sample\ndescription: Use when testing divergence. Do not use for production deploys.\n---\n\ncopy\n",
+			);
+
+			const result = run(["python3", skillsCheck, "--root", root]);
+			expect(result.exitCode & 64).toBe(64);
+			expect(result.stdout).toContain("DIVERGE");
+		} finally {
+			cleanup(root);
+		}
+	});
+
+	test("skills-check accepts a harness tree that symlinks to the canonical skill", () => {
+		const root = makeTempDir("skills-check-symlink-ok-test");
+		try {
+			write(
+				join(root, "skills", "sample", "SKILL.md"),
+				"---\nname: sample\ndescription: Use when testing canonical links. Do not use for production deploys.\n---\n\ncanonical\n",
+			);
+			ensureDir(join(root, ".claude", "skills"));
+			symlinkSync(
+				join(root, "skills", "sample"),
+				join(root, ".claude", "skills", "sample"),
+			);
+
+			expectSuccess(run(["python3", skillsCheck, "--root", root]));
+		} finally {
+			cleanup(root);
+		}
+	});
+
+	test("the repository skills pass the governance checks", () => {
+		expectSuccess(run(["python3", skillsCheck, "--root", REPO_ROOT]));
 	});
 });

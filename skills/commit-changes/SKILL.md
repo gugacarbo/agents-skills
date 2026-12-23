@@ -1,6 +1,6 @@
 ---
 name: commit-changes
-description: Create Git commits from working-tree changes with Conventional Commits messages. Use when the user explicitly asks to commit, stage and commit, save changes to Git, commit named paths, or help split, scope, or name commits. Do not use for history inspection, rebases, squashes, cherry-picks, reverts, conflict resolution without a commit request, or non-Git meanings of commit.
+description: Use when the user explicitly asks to create Git commits. Do not use for history inspection, rebases, conflict resolution, or non-Git uses of commit.
 compatibility: Requires git CLI and bash tool
 ---
 
@@ -95,17 +95,17 @@ Use:
 
 Choose the smallest honest type:
 
-| Type | Meaning |
-| --- | --- |
-| `feat` | new behavior |
-| `fix` | bug fix |
-| `refactor` | structure without behavior change |
-| `docs` | documentation only |
-| `test` | tests without product-code changes |
-| `style` | formatting or visual styling without logic change |
-| `chore` | maintenance, configuration, or dependencies |
-| `perf` | measurable performance improvement |
-| `build` | build, CI, release, or packaging |
+| Type       | Meaning                                           |
+| ---------- | ------------------------------------------------- |
+| `feat`     | new behavior                                      |
+| `fix`      | bug fix                                           |
+| `refactor` | structure without behavior change                 |
+| `docs`     | documentation only                                |
+| `test`     | tests without product-code changes                |
+| `style`    | formatting or visual styling without logic change |
+| `chore`    | maintenance, configuration, or dependencies       |
+| `perf`     | measurable performance improvement                |
+| `build`    | build, CI, release, or packaging                  |
 
 Use an area such as `auth`, `api`, `ui`, `deps`, or `ci` as scope only when it
 adds clarity. Keep the subject short, imperative, and without a trailing period.

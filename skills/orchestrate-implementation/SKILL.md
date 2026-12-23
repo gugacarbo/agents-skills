@@ -214,8 +214,8 @@ Use a fresh worker for unrelated scope, required independence, incompatible
 workspace/model, unavailable context or evidenced confusion. Never reuse an
 implementer as its independent reviewer. Do not resume one writer concurrently.
 
-When the harness exposes native agent definitions (such as a `spawn_subagent`
-tool), read [`harness-mapping.md`](references/harness-mapping.md) to map roles and combine
+When the harness exposes native agent definitions, read
+[`harness-mapping.md`](references/harness-mapping.md) to map roles and combine
 tool restrictions with the textual execution boundaries.
 
 Use [`implementer-prompt.md`](references/implementer-prompt.md) as the compact contract,
@@ -225,8 +225,8 @@ history being inherited. Keep it on resumed tasks and correction rounds.
 The controller also runs simple Git commands with an explicit working directory
 and reports guard denials without bypassing them.
 
-For initial and replacement agents, use fresh context (`fork_turns: none` when
-supported) and a self-contained brief; do not copy the full parent chat, unrelated
+For initial and replacement agents, use fresh context when the harness supports
+it and a self-contained brief; do not copy the full parent chat, unrelated
 review verdicts or reports. If context isolation is unavailable, disclose
 it and send the smallest supported scope. Resume existing implementers/reviewers
 for corrections, retaining their relevant context and adding only new evidence.

@@ -2,7 +2,7 @@
 
 ## OVERVIEW
 
-`skill-master` is a local skill for drafting, evaluating, benchmarking, and improving Codex/Claude skills. It is more complex than the tracked `commit-changes` skill and contains Python tooling, agent prompt templates, references, and an HTML eval viewer.
+`skill-master` is a local skill for drafting, evaluating, benchmarking, and improving agent skills. It is more complex than the tracked `commit-changes` skill and contains Python tooling, agent prompt templates, references, and an HTML eval viewer.
 
 ## STRUCTURE
 
@@ -18,16 +18,16 @@ skill-master/
 
 ## WHERE TO LOOK
 
-| Task                  | Location                                                       | Notes                                                                                 |
-| --------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Main workflow         | `SKILL.md`                                                     | Explains capture, drafting, eval loop, and description improvement.                   |
-| Parse skill metadata  | `scripts/utils.py`                                             | `parse_skill_md()` handles YAML frontmatter.                                          |
-| Trigger evals         | `scripts/run_eval.py`                                          | Spawns `claude -p`, creates temporary `.claude/commands` files, removes `CLAUDECODE`. |
-| Benchmark aggregation | `scripts/aggregate_benchmark.py`                               | Summarizes repeated eval runs.                                                        |
-| Prompt approval UI    | `eval-viewer/generate_prompt_review.py`                        | Lets the user approve or edit draft eval prompts before execution.                    |
-| Report generation     | `scripts/generate_report.py`, `eval-viewer/generate_review.py` | Produces human-reviewable output.                                                     |
-| Eval schema           | `references/schemas.md`                                        | Read before changing eval JSON shape.                                                 |
-| Integration checks    | `tests/tests.test.ts`                                            | Verifies routing references and extended eval metadata.                               |
+| Task                  | Location                                                       | Notes                                                                                           |
+| --------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Main workflow         | `SKILL.md`                                                     | Explains capture, drafting, eval loop, and description improvement.                             |
+| Parse skill metadata  | `scripts/utils.py`                                             | `parse_skill_md()` handles YAML frontmatter.                                                    |
+| Trigger evals         | `scripts/run_eval.py`                                          | Spawns a non-interactive harness CLI, creates temporary command files, removes session markers. |
+| Benchmark aggregation | `scripts/aggregate_benchmark.py`                               | Summarizes repeated eval runs.                                                                  |
+| Prompt approval UI    | `eval-viewer/generate_prompt_review.py`                        | Lets the user approve or edit draft eval prompts before execution.                              |
+| Report generation     | `scripts/generate_report.py`, `eval-viewer/generate_review.py` | Produces human-reviewable output.                                                               |
+| Eval schema           | `references/schemas.md`                                        | Read before changing eval JSON shape.                                                           |
+| Integration checks    | `tests/tests.test.ts`                                          | Verifies routing references and extended eval metadata.                                         |
 
 ## CONVENTIONS
 
@@ -43,7 +43,7 @@ skill-master/
 - Do not use `/skill-test`; this skill has its own eval flow.
 - Do not create all eval output directories upfront; create them as runs happen.
 - Do not silently change eval schema shape without updating `references/schemas.md`.
-- Do not make trigger evals depend on interactive Claude sessions; they use `claude -p` subprocesses.
+- Do not make trigger evals depend on interactive harness sessions; they use a non-interactive CLI subprocess.
 - Do not broadly unignore this directory without deciding which generated/cache files belong in git.
 
 ## COMMANDS

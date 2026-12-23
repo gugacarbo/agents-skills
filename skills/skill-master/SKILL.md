@@ -1,6 +1,6 @@
 ---
 name: skill-master
-description: Use when creating, editing, evaluating, or preparing reusable agent skills for deployment, including skill discovery, test scenarios, benchmark results, or triggering accuracy.
+description: Use when creating, editing, evaluating, or packaging reusable agent skills. Do not use for ordinary application code or one-off prompts.
 ---
 
 # Skill Master

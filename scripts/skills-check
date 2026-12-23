@@ -17,10 +17,13 @@ O que faz:
        4  circular    — ciclo no grafo de referências (exclui entry points)
        8  cross-skill — referência para arquivo interno de outra skill
        16 profundidade — cadeia mais longa que --max-depth
-       32 metadados   — frontmatter de SKILL.md inválido (name/description) ou
+       32 metadados   — frontmatter de SKILL.md inválido (name/description),
+                         teto de linhas, gatilho negativo, portabilidade ou
                          diretório com nome reservado que o build removeria
+       64 inventário  — symlink quebrado ou cópia divergente do mesmo nome
+                         entre a fonte canônica e árvores de harness
   5. Whitelist isenta arquivos da exigência de serem alcançados.
-  6. --warn-only imprime tudo e sai 0; --json emite JSON com as 5 chaves.
+  6. --warn-only imprime tudo e sai 0; --json emite JSON com as chaves.
 
 Parsers (por tipo): .md (links markdown + paths em inline code, ignora blocos
 fenced), .sh (source/cp/cat + strings com $VAR/path + tokens path-like),
@@ -31,7 +34,7 @@ alcançam seu conteúdo. Cross-skill para entry points é descoberta legítima.
 
 Sem dependências externas. Python 3 puro.
 """
-import argparse, json, os, re, sys
+import argparse, hashlib, json, os, re, sys
 from pathlib import Path, PurePosixPath
 from collections import deque
 
@@ -47,6 +50,65 @@ PARSE_EXTS = {".md", ".sh", ".py", ".html", ".js", ".cjs", ".mjs"}
 
 EXIT_ORPHAN, EXIT_BROKEN, EXIT_CIRCULAR, EXIT_CROSS_SKILL, EXIT_DEPTH = 1, 2, 4, 8, 16
 EXIT_METADATA = 32
+EXIT_INVENTORY = 64
+
+DEFAULT_LINE_CEILING = 150
+# Exceções aprovadas na #21. Os corpos atuais ainda passam do teto; o máximo
+# congelado impede crescimento até o pacote da skill enxugar o arquivo.
+LINE_CEILINGS = {
+    "test-driven-development": 100,
+    "orchestrate-implementation": 200,
+}
+PENDING_LINE_MAX = {
+    "commit-changes": 163,
+    "create-pr": 258,
+    "find-docs": 160,
+    "orchestrate-implementation": 495,
+    "skill-master": 164,
+    "test-driven-development": 320,
+    "using-git-worktrees": 194,
+}
+MAX_DESCRIPTION_WORDS = 40
+NEGATIVE_TRIGGER_RE = re.compile(
+    r"\b(?:do not|don't|never|not for|nao use|não use)\b", re.I
+)
+POSITIVE_TRIGGER_RE = re.compile(r"\buse (?:when|only|for|this)\b", re.I)
+# Pacotes de skill já aprovados na #21 atualizam a description no próprio PR.
+PENDING_DESCRIPTION = {
+    "create-issue",
+    "create-pr",
+    "find-docs",
+    "orchestrate-implementation",
+    "test-driven-development",
+    "using-git-worktrees",
+}
+REVIEW_NEIGHBORS = {
+    "orchestrate-review": ("web-design-guidelines",),
+    "web-design-guidelines": ("orchestrate-review",),
+}
+HARNESS_SUFFIXES = (
+    "claude",
+    "codex",
+    "gemini",
+    "opencode",
+    "antigravity",
+    "cursor",
+)
+HARNESS_TOKEN_RE = re.compile(
+    r"(?i)(?:\bClaude Code\b|\bClaude\b|\bCodex\b|\bGemini\b|\bOpenCode\b|"
+    r"\bAntigravity\b|\bspawn_subagent\b|\bnotify_on_exit\b|"
+    r"\brun_in_background\b|\bfork_turns\b|gpt-4|gpt-5|"
+    r"\bsonnet\b|\bopus\b|\bcomposer-2\b)"
+)
+CANONICAL_SKILL_DIRS = ("skills", ".agents/skills")
+HARNESS_SKILL_DIRS = (
+    ".claude/skills",
+    ".gemini/skills",
+    ".gemini/config/skills",
+    ".codex/skills",
+    ".opencode/skills",
+    ".config/opencode/skills",
+)
 
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 MAX_NAME, MAX_DESCRIPTION = 64, 1024
@@ -432,6 +494,18 @@ def check_metadata(root):
             problems.append(f"{rel}/SKILL.md: description com {len(desc)} caracteres (máx. {MAX_DESCRIPTION})")
         elif NON_ENGLISH_RE.search(desc):
             problems.append(f"{rel}/SKILL.md: description deve ser escrita em inglês")
+        else:
+            problems.extend(check_description_governance(rel, skill_dir.name, desc))
+        line_count = len(skill_md.read_text(encoding="utf-8").splitlines())
+        ceiling = LINE_CEILINGS.get(skill_dir.name, DEFAULT_LINE_CEILING)
+        pending_max = PENDING_LINE_MAX.get(skill_dir.name)
+        allowed = pending_max if pending_max is not None else ceiling
+        if line_count > allowed:
+            problems.append(
+                f"{rel}/SKILL.md: SKILL.md com {line_count} linhas "
+                f"(teto {ceiling}; detalhe vai para references/)"
+            )
+        problems.extend(check_shared_portability(root, skill_dir))
         for dirpath, dirnames, _ in os.walk(skill_dir):
             here = Path(dirpath)
             for d in list(dirnames):
@@ -447,6 +521,174 @@ def check_metadata(root):
     return problems
 
 
+def check_description_governance(rel, skill_name, desc):
+    if skill_name in PENDING_DESCRIPTION:
+        return []
+    problems = []
+    words = desc.split()
+    if len(words) > MAX_DESCRIPTION_WORDS:
+        problems.append(
+            f"{rel}/SKILL.md: description com {len(words)} palavras "
+            f"(máx. {MAX_DESCRIPTION_WORDS})"
+        )
+    if not POSITIVE_TRIGGER_RE.search(desc):
+        problems.append(
+            f"{rel}/SKILL.md: description deve ser só gatilho positivo "
+            "(Use when / Use only / Use for)"
+        )
+    if not NEGATIVE_TRIGGER_RE.search(desc):
+        problems.append(
+            f"{rel}/SKILL.md: description deve declarar quando não usar"
+        )
+    neighbors = REVIEW_NEIGHBORS.get(skill_name)
+    if neighbors and not any(name in desc for name in neighbors):
+        problems.append(
+            f"{rel}/SKILL.md: skill de review deve apontar a vizinha "
+            f"({', '.join(neighbors)})"
+        )
+    return problems
+
+
+def is_harness_reference(relpath):
+    name = PurePosixPath(relpath).name.lower()
+    return any(name.endswith(f"-{suffix}.md") for suffix in HARNESS_SUFFIXES)
+
+
+def check_shared_portability(root, skill_dir):
+    problems = []
+    for dirpath, dirnames, filenames in os.walk(skill_dir):
+        dirnames[:] = [
+            d
+            for d in dirnames
+            if d not in IGNORED_DIRS and d not in PRIVATE_ROOT_DIRS
+        ]
+        for fn in filenames:
+            path = Path(dirpath) / fn
+            rel = path.relative_to(root).as_posix()
+            if path.suffix.lower() not in {".md", ".txt"}:
+                continue
+            if is_harness_reference(rel):
+                continue
+            try:
+                text = path.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            scanned = re.sub(
+                r"references/[\w./-]*-(?:"
+                + "|".join(HARNESS_SUFFIXES)
+                + r")\.md",
+                "",
+                text,
+            )
+            match = HARNESS_TOKEN_RE.search(scanned)
+            if match:
+                problems.append(
+                    f"{rel}: texto compartilhado nomeia ferramenta ou modelo "
+                    f"de harness ({match.group(0)}); mova para "
+                    "references/*-<harness>.md"
+                )
+    return problems
+
+
+def iter_skill_dirs(tree):
+    if not tree.is_dir():
+        return
+    for child in sorted(tree.iterdir()):
+        if child.name.startswith("."):
+            continue
+        if child.is_symlink() or child.is_dir():
+            yield child
+
+
+def find_broken_symlinks(root):
+    problems = []
+    scan_roots = [root / "skills"]
+    for rel in CANONICAL_SKILL_DIRS + HARNESS_SKILL_DIRS:
+        scan_roots.append(root / rel)
+    seen = set()
+    for scan_root in scan_roots:
+        if not scan_root.exists() and not scan_root.is_symlink():
+            continue
+        for dirpath, dirnames, filenames in os.walk(scan_root, followlinks=False):
+            for name in list(dirnames) + list(filenames):
+                path = Path(dirpath) / name
+                key = str(path)
+                if key in seen:
+                    continue
+                seen.add(key)
+                if path.is_symlink() and not path.exists():
+                    problems.append(
+                        f"SYMLINK: {path.relative_to(root).as_posix()} aponta "
+                        f"para destino inexistente"
+                    )
+            # Não descer em symlink de diretório: o conteúdo canônico já é varrido.
+            dirnames[:] = [
+                d for d in dirnames if not (Path(dirpath) / d).is_symlink()
+            ]
+    return problems
+
+
+def tree_digest(path):
+    real = path.resolve()
+    digest = hashlib.sha256()
+    if not real.exists():
+        return None
+    if real.is_file():
+        digest.update(real.read_bytes())
+        return digest.hexdigest()
+    for dirpath, dirnames, filenames in os.walk(real):
+        dirnames[:] = sorted(d for d in dirnames if d not in IGNORED_DIRS)
+        for fn in sorted(filenames):
+            fp = Path(dirpath) / fn
+            if fp.is_symlink() and not fp.exists():
+                digest.update(f"broken:{fn}".encode())
+                continue
+            rel = fp.relative_to(real).as_posix()
+            digest.update(rel.encode())
+            digest.update(b"\0")
+            try:
+                digest.update(fp.read_bytes())
+            except OSError:
+                digest.update(b"unreadable")
+    return digest.hexdigest()
+
+
+def canonical_skills_dir(root):
+    for rel in CANONICAL_SKILL_DIRS:
+        candidate = root / rel
+        if candidate.is_dir():
+            return candidate
+    return None
+
+
+def check_inventory(root):
+    problems = find_broken_symlinks(root)
+    canonical = canonical_skills_dir(root)
+    if canonical is None:
+        return problems
+    canonical_skills = {
+        child.name: child for child in iter_skill_dirs(canonical) if child.exists()
+    }
+    trees = []
+    for rel in CANONICAL_SKILL_DIRS + HARNESS_SKILL_DIRS:
+        tree = root / rel
+        if tree.is_dir() and tree.resolve() != canonical.resolve():
+            trees.append(tree)
+    for tree in trees:
+        for child in iter_skill_dirs(tree):
+            source = canonical_skills.get(child.name)
+            if source is None or not child.exists():
+                continue
+            if child.resolve() == source.resolve():
+                continue
+            if tree_digest(child) != tree_digest(source):
+                problems.append(
+                    f"DIVERGE: {child.relative_to(root).as_posix()} difere de "
+                    f"{source.relative_to(root).as_posix()}"
+                )
+    return problems
+
+
 def main():
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
@@ -454,7 +696,7 @@ def main():
     ap = argparse.ArgumentParser(description="Validador de grafo de arquivos para skills/")
     ap.add_argument("--root", default=".")
     ap.add_argument("--warn-only", action="store_true", help="imprime tudo e sai 0")
-    ap.add_argument("--json", action="store_true", help="saída JSON com as 6 chaves")
+    ap.add_argument("--json", action="store_true", help="saída JSON com as 7 chaves")
     ap.add_argument("--max-depth", type=int, default=10, help="profundidade máxima (0 = ilimitada)")
     args = ap.parse_args()
     root = Path(args.root)
@@ -478,6 +720,7 @@ def main():
     depth_chains = sorted((reconstruct_path(n, parent), n) for n, _ in depth_violations)
 
     metadata = check_metadata(root)
+    inventory = check_inventory(root)
 
     exit_code = 0
     if metadata:
@@ -492,6 +735,8 @@ def main():
         exit_code |= EXIT_CROSS_SKILL
     if depth_violations:
         exit_code |= EXIT_DEPTH
+    if inventory:
+        exit_code |= EXIT_INVENTORY
 
     if args.json:
         payload = {
@@ -502,6 +747,7 @@ def main():
             "depth": [{"path": c, "node": n, "depth": depth_map[n]}
                       for c, n in depth_chains],
             "metadata": metadata,
+            "inventory": inventory,
         }
         print(json.dumps(payload, indent=2, ensure_ascii=False))
     else:
@@ -517,11 +763,13 @@ def main():
             print(f"CROSS-SKILL: {s} -> {t}")
         for c, n in depth_chains:
             print("DEPTH: " + " -> ".join(c) + f" (>{args.max_depth})")
+        for item in inventory:
+            print(item if item.startswith(("SYMLINK:", "DIVERGE:")) else f"INVENTORY: {item}")
         print(f"\n{len(files)} arquivos · {len(entry_points)} entry points · "
               f"{len(reached)} alcançados · {len(orphans)} órfão(s) · "
               f"{len(broken_refs)} quebrada(s) · {len(cycles)} ciclo(s) · "
               f"{len(cross_skill_refs)} cross-skill · {len(depth_violations)} profundidade · "
-              f"{len(metadata)} metadado(s)")
+              f"{len(metadata)} metadado(s) · {len(inventory)} inventário")
 
     if args.warn_only:
         sys.exit(0)
