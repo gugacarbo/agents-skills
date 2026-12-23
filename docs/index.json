@@ -13,6 +13,7 @@
       "src/build.sh",
       "src/install.sh",
       "src/update.sh",
+      "src/tests/catalog.test.ts",
       "src/tests/skills-tooling.test.ts",
       "src/tests/update.test.ts"
     ]

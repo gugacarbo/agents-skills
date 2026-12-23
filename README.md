@@ -92,20 +92,25 @@ nome é informado, todas as skills disponíveis são instaladas.
 
 ## Skills incluídas
 
-| Skill                        | Descrição                                                         |
-| ---------------------------- | ----------------------------------------------------------------- |
-| `brainstorm`                 | Resolve decisões de intenção, escopo e trade-off com apoio visual |
-| `commit-changes`             | Cria commits com mensagens no padrão Conventional Commits         |
-| `create-issue`               | Triagem e redação de issues (básica, user story ou Epic)          |
-| `create-pr`                  | Prepara e abre Pull Requests isolando o trabalho pretendido       |
-| `find-docs`                  | Busca documentação atualizada de bibliotecas e frameworks         |
-| `orchestrate-implementation` | Executa um plano de implementação com várias tarefas e reviews    |
-| `orchestrate-review`         | Review roteado de PR, branch, commits ou diff                     |
-| `react-best-practices`       | Regras de performance para React e Next.js (Vercel)               |
-| `repo-governance`            | Configura governança proporcional ao risco, só sob demanda        |
-| `skill-master`               | Criação, edição e avaliação de skills reutilizáveis para agentes  |
-| `test-driven-development`    | Fluxo guiado por testes para features e correções                 |
-| `web-design-guidelines`      | Review de UI contra as Web Interface Guidelines                   |
+Inventário das skills ativas. **Fonte** é o único lugar onde a skill é editada;
+**Última revisão** é a data da última revisão do `SKILL.md`. Atualize a linha no
+mesmo PR que cria, revisa ou remove uma skill.
+
+| Skill                        | Descrição                                                         | Dono       | Fonte                                                                           | Última revisão |
+| ---------------------------- | ----------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------- | -------------- |
+| `brainstorm`                 | Resolve decisões de intenção, escopo e trade-off com apoio visual | @gugacarbo | [skills/brainstorm](skills/brainstorm/SKILL.md)                                 | 2026-12-23     |
+| `commit-changes`             | Cria commits com mensagens no padrão Conventional Commits         | @gugacarbo | [skills/commit-changes](skills/commit-changes/SKILL.md)                         | 2026-12-23     |
+| `create-issue`               | Triagem e redação de issues (básica, user story ou Epic)          | @gugacarbo | [skills/create-issue](skills/create-issue/SKILL.md)                             | 2026-12-23     |
+| `create-pr`                  | Prepara e abre Pull Requests isolando o trabalho pretendido       | @gugacarbo | [skills/create-pr](skills/create-pr/SKILL.md)                                   | 2026-12-23     |
+| `find-docs`                  | Busca documentação atualizada de bibliotecas e frameworks         | @gugacarbo | [skills/find-docs](skills/find-docs/SKILL.md)                                   | 2026-12-23     |
+| `orchestrate-implementation` | Executa um plano de implementação com várias tarefas e reviews    | @gugacarbo | [skills/orchestrate-implementation](skills/orchestrate-implementation/SKILL.md) | 2026-12-23     |
+| `orchestrate-review`         | Review roteado de PR, branch, commits ou diff                     | @gugacarbo | [skills/orchestrate-review](skills/orchestrate-review/SKILL.md)                 | 2026-12-23     |
+| `react-best-practices`       | Regras de performance para React e Next.js (Vercel)               | @gugacarbo | [skills/react-best-practices](skills/react-best-practices/SKILL.md)             | 2026-12-23     |
+| `repo-governance`            | Configura governança proporcional ao risco, só sob demanda        | @gugacarbo | [skills/repo-governance](skills/repo-governance/SKILL.md)                       | 2026-12-23     |
+| `skill-master`               | Criação, edição e avaliação de skills reutilizáveis para agentes  | @gugacarbo | [skills/skill-master](skills/skill-master/SKILL.md)                             | 2026-12-23     |
+| `test-driven-development`    | Fluxo guiado por testes para features e correções                 | @gugacarbo | [skills/test-driven-development](skills/test-driven-development/SKILL.md)       | 2026-12-23     |
+| `watch-ci`                   | Acompanha o CI de um PR e avisa quando termina ou falha           | @gugacarbo | [skills/watch-ci](skills/watch-ci/SKILL.md)                                     | 2026-12-23     |
+| `web-design-guidelines`      | Review de UI contra as Web Interface Guidelines                   | @gugacarbo | [skills/web-design-guidelines](skills/web-design-guidelines/SKILL.md)           | 2026-12-23     |
 
 ## Exemplos
 
