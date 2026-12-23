@@ -53,20 +53,10 @@ EXIT_METADATA = 32
 EXIT_INVENTORY = 64
 
 DEFAULT_LINE_CEILING = 150
-# Exceções aprovadas na #21. Os corpos atuais ainda passam do teto; o máximo
-# congelado impede crescimento até o pacote da skill enxugar o arquivo.
+# Exceções aprovadas na #21. O teto é o máximo da faixa.
 LINE_CEILINGS = {
     "test-driven-development": 100,
     "orchestrate-implementation": 200,
-}
-PENDING_LINE_MAX = {
-    "commit-changes": 163,
-    "create-pr": 258,
-    "find-docs": 160,
-    "orchestrate-implementation": 495,
-    "skill-master": 164,
-    "test-driven-development": 320,
-    "using-git-worktrees": 194,
 }
 MAX_DESCRIPTION_WORDS = 40
 NEGATIVE_TRIGGER_RE = re.compile(
@@ -498,9 +488,7 @@ def check_metadata(root):
             problems.extend(check_description_governance(rel, skill_dir.name, desc))
         line_count = len(skill_md.read_text(encoding="utf-8").splitlines())
         ceiling = LINE_CEILINGS.get(skill_dir.name, DEFAULT_LINE_CEILING)
-        pending_max = PENDING_LINE_MAX.get(skill_dir.name)
-        allowed = pending_max if pending_max is not None else ceiling
-        if line_count > allowed:
+        if line_count > ceiling:
             problems.append(
                 f"{rel}/SKILL.md: SKILL.md com {line_count} linhas "
                 f"(teto {ceiling}; detalhe vai para references/)"

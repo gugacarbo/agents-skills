@@ -61,9 +61,10 @@ Frontmatter e tamanho de `SKILL.md`:
 - `name`: kebab-case, até 64 caracteres, igual ao nome do diretório.
 - `description`: em inglês, só gatilho, até ~40 palavras, formato positivo e
   negativo (`Use when … Do not use …`). Skills de review apontam a vizinha.
-- `SKILL.md`: teto padrão ~150 linhas; detalhe vai para `references/`.
-  Exceções aprovadas: `test-driven-development` ~80–100;
-  `orchestrate-implementation` ~150–200.
+- `SKILL.md`: teto padrão 150 linhas; detalhe vai para `references/`.
+  Exceções aprovadas: `test-driven-development` até 100;
+  `orchestrate-implementation` até 200. `skills-check` falha quando o arquivo
+  passa do teto da skill.
 - Skill de terceiros: declarar `license` e `metadata.source` (URL de origem).
 
 Texto compartilhado (`SKILL.md`, `AGENTS.md`, `README.md` e referências sem
@@ -87,11 +88,10 @@ Skills de terceiros mantidas aqui:
 | `skill-master`                                                | Derivada do `skill-creator` da Anthropic, Apache-2.0 (`LICENSE.txt`) |
 | `find-docs`, `test-driven-development`, `using-git-worktrees` | Origem externa não registrada; completar `metadata.source`           |
 
-Enquanto os pacotes de skill da #21 não enxugarem os corpos, o `skills-check`
-aceita o tamanho e a description atuais de `create-issue`, `create-pr`,
+Enquanto os pacotes de skill da #21 não reescreverem as descriptions, o
+`skills-check` aceita a description atual de `create-issue`, `create-pr`,
 `find-docs`, `orchestrate-implementation`, `test-driven-development` e
-`using-git-worktrees`, e o tamanho atual das demais skills que ainda passam
-do teto. Crescimento acima desse máximo congelado falha.
+`using-git-worktrees`. O teto de linhas vale para todas as skills.
 
 ## Edge cases
 
@@ -102,7 +102,7 @@ do teto. Crescimento acima desse máximo congelado falha.
 | 3   | diretório com nome removido pelo build (`build`, `logs`, `tests`…) fora da raiz da skill | falhar o `skills-check` com código 32                  |
 | 4   | `new-skill` recebe nome inválido ou diretório existente                                  | sair com erro sem criar arquivos                       |
 | 5   | `bun run build` sem `AGENTS_SKILLS_BUILD_DEPLOY=1`                                       | gerar `dist/skills/` sem tocar o destino de instalação |
-| 6   | `SKILL.md` passa do teto (ou do máximo congelado da skill ainda não enxuta)              | falhar o `skills-check` com código 32                  |
+| 6   | `SKILL.md` passa do teto da skill                                                        | falhar o `skills-check` com código 32                  |
 | 7   | texto compartilhado nomeia modelo ou ferramenta de um harness                            | falhar o `skills-check` com código 32                  |
 | 8   | symlink quebrado ou cópia divergente do mesmo nome entre árvores de harness              | falhar o `skills-check` com código 64                  |
 | 9   | `update` da fonte global encontra symlink órfão ou quebrado num destino secundário       | relatar e remover o symlink                            |
@@ -125,7 +125,7 @@ do teto. Crescimento acima desse máximo congelado falha.
 bun test src/tests/skills-tooling.test.ts   # casos 1–4 e 6–8
 bun test src/tests/update.test.ts           # caso 9
 bun test src/tests/build.test.ts            # caso 5
-bun run skills-check                        # exit 0
+bun run skills-check                        # exit 0 depois que os pacotes da #21 enxugarem os corpos
 ```
 
 ## Human review
@@ -135,8 +135,10 @@ bun run skills-check                        # exit 0
 ## Verification
 
 ```text
-bun test src/tests/skills-tooling.test.ts → 13 pass, 0 fail
+bun test src/tests/skills-tooling.test.ts → 18 pass, 0 fail
 bun test src/tests/update.test.ts → 6 pass, 0 fail
 bun test src/tests/build.test.ts → 3 pass, 0 fail
-bun run skills-check → 148 arquivos · 0 órfão(s) · 0 quebrada(s) · 0 metadado(s) · 0 inventário
+bun run skills-check → exit 32; teto falhou em create-pr 258/150, find-docs 160/150,
+orchestrate-implementation 495/200, test-driven-development 320/100,
+using-git-worktrees 194/150. commit-changes 114 e skill-master 132 passaram.
 ```

@@ -16,6 +16,24 @@ import {
 const newSkill = join(REPO_ROOT, "scripts", "new-skill");
 const skillsCheck = join(REPO_ROOT, "scripts", "skills-check");
 
+function writeSkillWithLines(root: string, name: string, lines: number): void {
+	const header = [
+		"---",
+		`name: ${name}`,
+		"description: Use when testing the line ceiling. Do not use for production deploys.",
+		"---",
+		"",
+	];
+	const body = Array.from(
+		{ length: Math.max(0, lines - header.length) },
+		(_, i) => `Line ${i}`,
+	);
+	write(
+		join(root, "skills", name, "SKILL.md"),
+		`${[...header, ...body].join("\n")}\n`,
+	);
+}
+
 describe("skill authoring tooling", () => {
 	test("new-skill scaffolds a skill that passes skills-check", () => {
 		const root = makeTempDir("new-skill-test");
@@ -144,6 +162,63 @@ describe("skill authoring tooling", () => {
 		}
 	});
 
+	test("skills-check fails when create-pr exceeds the default ceiling", () => {
+		const root = makeTempDir("skills-check-create-pr-ceiling-test");
+		try {
+			writeSkillWithLines(root, "create-pr", 151);
+			const result = run(["python3", skillsCheck, "--root", root]);
+			expect(result.exitCode & 32).toBe(32);
+			expect(result.stdout).toContain("skills/create-pr/SKILL.md");
+			expect(result.stdout).toContain("teto 150");
+		} finally {
+			cleanup(root);
+		}
+	});
+
+	test("skills-check fails when test-driven-development exceeds 100 lines", () => {
+		const root = makeTempDir("skills-check-tdd-ceiling-test");
+		try {
+			writeSkillWithLines(root, "test-driven-development", 101);
+			const result = run(["python3", skillsCheck, "--root", root]);
+			expect(result.exitCode & 32).toBe(32);
+			expect(result.stdout).toContain("teto 100");
+		} finally {
+			cleanup(root);
+		}
+	});
+
+	test("skills-check accepts test-driven-development at 100 lines", () => {
+		const root = makeTempDir("skills-check-tdd-ok-test");
+		try {
+			writeSkillWithLines(root, "test-driven-development", 100);
+			expectSuccess(run(["python3", skillsCheck, "--root", root]));
+		} finally {
+			cleanup(root);
+		}
+	});
+
+	test("skills-check fails when orchestrate-implementation exceeds 200 lines", () => {
+		const root = makeTempDir("skills-check-oi-ceiling-test");
+		try {
+			writeSkillWithLines(root, "orchestrate-implementation", 201);
+			const result = run(["python3", skillsCheck, "--root", root]);
+			expect(result.exitCode & 32).toBe(32);
+			expect(result.stdout).toContain("teto 200");
+		} finally {
+			cleanup(root);
+		}
+	});
+
+	test("skills-check accepts orchestrate-implementation at 200 lines", () => {
+		const root = makeTempDir("skills-check-oi-ok-test");
+		try {
+			writeSkillWithLines(root, "orchestrate-implementation", 200);
+			expectSuccess(run(["python3", skillsCheck, "--root", root]));
+		} finally {
+			cleanup(root);
+		}
+	});
+
 	test("skills-check fails when a description is long or missing a negative trigger", () => {
 		const root = makeTempDir("skills-check-description-test");
 		try {
@@ -254,7 +329,9 @@ describe("skill authoring tooling", () => {
 		}
 	});
 
-	test("the repository skills pass the governance checks", () => {
-		expectSuccess(run(["python3", skillsCheck, "--root", REPO_ROOT]));
+	test("commit-changes and skill-master stay within the default line ceiling", () => {
+		const result = run(["python3", skillsCheck, "--root", REPO_ROOT]);
+		expect(result.stdout).not.toContain("skills/commit-changes/SKILL.md:");
+		expect(result.stdout).not.toContain("skills/skill-master/SKILL.md:");
 	});
 });
