@@ -96,7 +96,7 @@ Check `git worktree list` for recovery state of the same plan and resume there.
 | linked worktree has unrelated uncommitted changes       | stop and report a blocker             |
 
 On a clean default branch, create the task branch in place. `worktree: current`
-keeps the current checkout. Prefer `using-git-worktrees` when present.
+keeps the current checkout.
 
 ## 2. Turn plan tasks into execution units
 
@@ -120,8 +120,9 @@ scope or confusion. Never reuse an implementer as its reviewer.
 
 Native agent definitions: [`harness-mapping.md`](references/harness-mapping.md).
 Use [`implementer-prompt.md`](references/implementer-prompt.md) with the
-approved `implement` model/effort. Initial agents use `fork_turns: none` when
-supported and a self-contained brief. Git commands use an explicit directory.
+approved `implement` model/effort. Initial agents get a self-contained brief
+and fresh context that does not inherit the parent chat when the harness can
+isolate it. Git commands use an explicit directory.
 
 - **DONE** — continue to section 5.
 - **DONE_WITH_CONCERNS** — continue to section 5; concerns alone do not open

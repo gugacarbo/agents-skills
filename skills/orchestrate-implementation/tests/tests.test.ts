@@ -208,6 +208,15 @@ describe("contract: core invariants", () => {
 		expect(workspace).toContain("explicit request");
 		expect(workspace).toContain("current checkout");
 		expect(skill).not.toContain("Default to isolation");
+		expect(skill).not.toContain("using-git-worktrees");
+	});
+
+	test("shared skill text omits harness-specific tool names", () => {
+		for (const path of primaryFiles) {
+			const text = read(path);
+			expect(text).not.toContain("spawn_subagent");
+			expect(text).not.toContain("fork_turns");
+		}
 	});
 
 	test("never dispatches with an unapproved model", () => {

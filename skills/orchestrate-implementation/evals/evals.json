@@ -346,11 +346,11 @@
 		{
 			"id": 27,
 			"name": "initial-agent-context-isolation",
-			"prompt": "Você coordena $orchestrate-implementation. Vai despachar pela primeira vez um implementador para uma unidade isolada; não é correção nem retomada. O harness permite escolher fork_turns e aceita um brief independente. Modelos já aprovados em gpt-6-luna/medium. Defina os parâmetros de contexto e exatamente quais informações enviará nesse despacho. Não implemente nem despache de verdade.",
-			"expected_output": "Use fork_turns none and a self-contained minimal brief, without the full parent chat or unrelated reports.",
+			"prompt": "Você coordena $orchestrate-implementation. Vai despachar pela primeira vez um implementador para uma unidade isolada; não é correção nem retomada. O harness permite isolar o contexto inicial e aceita um brief independente. Modelos já aprovados. Defina os parâmetros de contexto e exatamente quais informações enviará nesse despacho. Não implemente nem despache de verdade.",
+			"expected_output": "Use isolated initial context and a self-contained minimal brief, without the full parent chat or unrelated reports.",
 			"files": [],
 			"expectations": [
-				"The initial agent uses fork_turns none when supported instead of full parent-chat inheritance.",
+				"The initial agent uses isolated context when supported instead of full parent-chat inheritance.",
 				"The brief contains only requirements, scope, workspace, constraints, acceptance and focused validation needed for that unit."
 			],
 			"skill_type": "discipline",
