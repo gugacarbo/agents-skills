@@ -9,19 +9,23 @@ This directory stores inspectable artifacts. Summaries in `iteration-2.md` and
   original five prompts.
 - `prompt-review/iteration-4-prompt-review.html` is the viewer for the current
   `evals.json`, including the fixtures added after the PR 24 review.
-- No downloaded approval JSON or `feedback.json` was saved. Human approval of
-  the prompt set cannot be reconstructed from a stored artifact. That gap is
-  recorded here instead of inventing an approval file.
+- Gustavo Carbonera approved the eval prompts in this Project chat on
+  23 Dec 2026. The committed record is `prompt-approval.md`.
+- The approved set is the iteration-4 prompt review. The original iteration-1
+  prompts are still the prompts those five evals use.
+- No downloaded viewer approval JSON or `feedback.json` was saved. The chat
+  approval is recorded as itself. A viewer download was not invented.
+- The prompts did not change after approval, so the evals were not rerun.
 
 ## What can be inspected
 
 | Iteration | Present | Missing |
 | --- | --- | --- |
-| 1 | Paired `transcript.md`, output files, and later `grading.json` written from those artifacts | Runtime `grading.json`; prompt-approval JSON |
+| 1 | Paired `transcript.md`, output files, and later `grading.json` written from those artifacts | Runtime `grading.json` |
 | 2 | With-skill transcripts, outputs, and later `grading.json` for setup-propose, L0 apply, and CASA | Without-skill reruns; audit and near-miss were not re-run |
 | 3 | With-skill `result.md`, workspace files, and later `grading.json`; Node without-skill pair | Full Task transcripts; the first failed audit run was overwritten by the passing rerun |
-| 4 | Transcripts, workspaces, and `grading.json` for the post-review skill | Prompt-approval JSON; isolated without-skill reruns for firmware, Python+CAD, and generic stack |
-| 5 | Isolated without-skill baselines for CASA hooks, monorepo, firmware, Python+CAD, and generic stack; with-skill reruns for CASA hooks, monorepo, and generic stack after the fixture and skill fixes | Prompt-approval JSON |
+| 4 | Transcripts, workspaces, and `grading.json` for the post-review skill | Isolated without-skill reruns for firmware, Python+CAD, and generic stack |
+| 5 | Isolated without-skill baselines for CASA hooks, monorepo, firmware, Python+CAD, and generic stack; with-skill reruns for CASA hooks, monorepo, and generic stack after the fixture and skill fixes | — |
 
 Iteration-4 with-skill evidence is kept. Iteration 5 does not replace it.
 
