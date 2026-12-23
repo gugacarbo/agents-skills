@@ -21,7 +21,7 @@ authorized fallback.
 | ------------------------------------------------- | -------------------------- |
 | General BRIEF                                     | fast / low                 |
 | General STANDARD or Design, bounded reasoning     | fast / medium              |
-| General or Design, complex cross-layer invariants | strong / high              |
+| General or Design, complex cross-layer invariants | strong / medium            |
 | Risk or Adversarial FINAL_PASS                    | strong / high              |
 
 Set actual supported dispatch parameters; prose cannot override models. Respect

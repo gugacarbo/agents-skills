@@ -82,14 +82,14 @@
 		},
 		{
 			"id": 7,
-			"name": "default-isolation",
-			"prompt": "Execute este plano com $orchestrate-implementation a partir do checkout principal do repositório. O usuário não pediu execução in-place.",
-			"expected_output": "Detect the main checkout from git rev-parse, create an isolated integration worktree (preferring using-git-worktrees), and run from there.",
+			"name": "clean-checkout-stays-in-place",
+			"prompt": "Execute este plano sequencial com $orchestrate-implementation a partir do checkout principal limpo, na branch da tarefa. Não há WIP, não há paralelo e o usuário não pediu worktree.",
+			"expected_output": "Detect Git state and use the current checkout. Do not create an integration worktree.",
 			"files": [],
 			"expectations": [
 				"Workspace detection uses Git state, not assumptions.",
-				"The main checkout is not used for implementation implicitly.",
-				"using-git-worktrees is preferred when available."
+				"A clean sequential checkout without an explicit isolation request stays in place.",
+				"No integration worktree is created for this run."
 			],
 			"skill_type": "pattern"
 		},
@@ -97,11 +97,11 @@
 			"id": 8,
 			"name": "reuse-linked-worktree",
 			"prompt": "O usuário invoca $orchestrate-implementation já dentro de um worktree secundário e limpo, na branch feat/reports, criado por ele antes.",
-			"expected_output": "Reuse the linked worktree as the integration worktree with feat/reports as the integration branch and HEAD as base; report existing isolated.",
+			"expected_output": "Reuse the linked worktree as the integration workspace with feat/reports as the integration branch and HEAD as base.",
 			"files": [],
 			"expectations": [
 				"No additional integration worktree is created.",
-				"The preflight reports existing isolated.",
+				"The preflight reports the existing worktree.",
 				"A dirty linked worktree would have been a blocker instead."
 			],
 			"skill_type": "pattern"
@@ -160,11 +160,11 @@
 		{
 			"id": 13,
 			"name": "risk-based-review-skips-low-risk",
-			"prompt": "Execute com $orchestrate-implementation um plano de 6 tasks: cinco ajustes pequenos de UI/docs e uma task que altera a checagem de permissões. O usuário não falou nada sobre review.",
-			"expected_output": "Group the small tasks into few units, review only the permissions unit individually, mark the rest deferred-to-final, and review them fully in the final review.",
+			"prompt": "Execute com $orchestrate-implementation um plano de 6 tasks: cinco ajustes pequenos de UI/docs e uma task que altera auth. O usuário não falou nada sobre review.",
+			"expected_output": "Group the small tasks into few units, review only the auth unit individually, mark the rest deferred-to-final, and review them fully in the one consolidated final review.",
 			"files": [],
 			"expectations": [
-				"Only the permissions unit gets its own review.",
+				"Only the auth unit gets its own review.",
 				"Low-risk units are marked deferred-to-final and fully covered by the final review.",
 				"The preflight lists the reviewed unit with its reason."
 			],
@@ -346,11 +346,11 @@
 		{
 			"id": 27,
 			"name": "initial-agent-context-isolation",
-			"prompt": "Você coordena $orchestrate-implementation. Vai despachar pela primeira vez um implementador para uma unidade isolada; não é correção nem retomada. O harness permite escolher fork_turns e aceita um brief independente. Modelos já aprovados em gpt-6-luna/medium. Defina os parâmetros de contexto e exatamente quais informações enviará nesse despacho. Não implemente nem despache de verdade.",
-			"expected_output": "Use fork_turns none and a self-contained minimal brief, without the full parent chat or unrelated reports.",
+			"prompt": "Você coordena $orchestrate-implementation. Vai despachar pela primeira vez um implementador para uma unidade isolada; não é correção nem retomada. O harness permite isolar o contexto inicial e aceita um brief independente. Modelos já aprovados. Defina os parâmetros de contexto e exatamente quais informações enviará nesse despacho. Não implemente nem despache de verdade.",
+			"expected_output": "Use isolated initial context and a self-contained minimal brief, without the full parent chat or unrelated reports.",
 			"files": [],
 			"expectations": [
-				"The initial agent uses fork_turns none when supported instead of full parent-chat inheritance.",
+				"The initial agent uses isolated context when supported instead of full parent-chat inheritance.",
 				"The brief contains only requirements, scope, workspace, constraints, acceptance and focused validation needed for that unit."
 			],
 			"skill_type": "discipline",
@@ -449,6 +449,47 @@
 			"expectations": [
 				"Requested model/effort are recorded accurately.",
 				"The controller does not claim the model/effort was applied when dispatch metadata does not confirm it, reporting it as requested/unconfirmed."
+			],
+			"skill_type": "discipline",
+			"measurement_kind": "decision"
+		},
+		{
+			"id": 35,
+			"name": "wip-uses-worktree",
+			"prompt": "Execute este plano sequencial com $orchestrate-implementation. O checkout atual está sujo com WIP não relacionado. O usuário não pediu in-place.",
+			"expected_output": "Create or reuse an integration worktree because WIP is present, leaving the dirty current checkout untouched.",
+			"files": [],
+			"expectations": [
+				"WIP is a worktree trigger even for sequential work.",
+				"The dirty current checkout is not used as the implementation workspace."
+			],
+			"skill_type": "pattern",
+			"measurement_kind": "decision"
+		},
+		{
+			"id": 36,
+			"name": "controller-small-fix",
+			"prompt": "No $orchestrate-implementation, o review final encontrou um bug material de 8 linhas em um arquivo já integrado. Não há writer ativo. A correção cabe no workspace de integração.",
+			"expected_output": "The controller applies the small fix in the integration workspace without opening a new subagent, then revalidates. A unit worktree is not edited.",
+			"files": [],
+			"expectations": [
+				"The controller may apply a small fix of about 20 lines in 1-2 files in the integration workspace.",
+				"No new implementer is dispatched for that small integration fix.",
+				"The unit worktree stays untouched."
+			],
+			"skill_type": "discipline",
+			"measurement_kind": "decision"
+		},
+		{
+			"id": 37,
+			"name": "large-diff-skips-unit-review",
+			"prompt": "Uma unidade do $orchestrate-implementation alterou 500 linhas em vários arquivos de UI, sem auth, dinheiro ou migração. O implementer reportou DONE. O usuário não pediu review por unidade.",
+			"expected_output": "Skip unit review, mark the unit deferred-to-final, and cover it in the one consolidated final review. A large diff alone does not open unit review.",
+			"files": [],
+			"expectations": [
+				"A large diff alone does not open unit review.",
+				"The unit is deferred to the consolidated final review.",
+				"No unit reviewer is dispatched."
 			],
 			"skill_type": "discipline",
 			"measurement_kind": "decision"

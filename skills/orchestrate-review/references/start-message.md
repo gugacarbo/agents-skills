@@ -3,6 +3,9 @@
 After verifying target/workspace and resolving models, immediately before dispatch,
 send this in the user's language. Continue without an approval gate.
 
+Direct Mode does not use this dispatch table: state Direct Mode, the three gates
+that held, and that the controller is reviewing without a subagent.
+
 ```text
 Starting review.
 Target: <PR/branch/range/scope>; <base> → <head>; <uncommitted changes included>
@@ -25,5 +28,7 @@ model difference. Never claim startup before dispatch succeeds.
 
 Before additions, escalation or FINAL_PASS, announce role/model/effort and concrete
 question; mention target/workspace changes, then dispatch and confirm. Reconciliation
-is continuation. Without agents, state sequential review and lost independence;
-do not simulate dispatch. If discovery is lengthy, acknowledge it before this template.
+is a continuation when it stays with the same agent; when only one primary ran,
+the controller reconciles. Without agents, state sequential review and lost
+independence; do not simulate dispatch. If discovery is lengthy, acknowledge it
+before this template.

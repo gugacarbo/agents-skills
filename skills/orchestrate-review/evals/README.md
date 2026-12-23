@@ -7,9 +7,10 @@ Use the [eval catalog](evals.json) for routing simulations. It covers
 mechanical changes, overlapping lenses, critical payments, clean fast reviews,
 unsupported model controls, a concrete integration disagreement, non-critical large/zero-finding
 reviews without Adversarial, bounded controller routing, `429`/capacity recovery,
-scoped re-reviews, and native read-only delegation. These cases exercise decisions,
-not defect-detection ability. Do not replace them with a Python function that merely
-reimplements the desired routing policy.
+scoped re-reviews, native read-only delegation, Direct Mode gates, same-HEAD
+refusal, and Second Opinion. These cases exercise decisions, not defect-detection
+ability. Do not replace them with a Python function that merely reimplements the
+desired routing policy.
 
 ## Historical baseline (before the two-profile policy)
 

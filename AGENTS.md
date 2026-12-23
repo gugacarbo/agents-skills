@@ -53,7 +53,7 @@ bun run deploy   # gera e SUBSTITUI ~/.agents/skills inteiro
 ```bash
 bun run test            # exit 0
 bun run build           # artefatos publicados válidos
-bun run skills-check    # grafo, frontmatter e nomes reservados das skills
+bun run skills-check    # grafo, frontmatter, teto, description e inventário
 bun run verify          # gate completo; o CI roda em cada PR
 ```
 
@@ -63,7 +63,9 @@ bun run verify          # gate completo; o CI roda em cada PR
 
 ## Git & PRs
 
-<!-- Convenções; quando fazer commit; se há remote; se o agente abre PR sem ser pedido. -->
+Use um worktree quando houver WIP, trabalho em paralelo ou pedido explícito. Caso
+contrário, trabalhe no checkout atual se estiver limpo e na branch da tarefa.
+Prefira a ferramenta nativa do harness; recorra a `git worktree` só se não houver.
 
 ## Gotchas
 

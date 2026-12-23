@@ -14,6 +14,9 @@ from pathlib import Path
 
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 MAX_NAME, MAX_DESCRIPTION = 64, 1024
+MAX_DESCRIPTION_WORDS = 40
+NEGATIVE_TRIGGER_RE = re.compile(r"\b(?:do not|don't|never|not for)\b", re.I)
+POSITIVE_TRIGGER_RE = re.compile(r"\buse (?:when|only|for|this)\b", re.I)
 
 SKILL_TEMPLATE = """---
 name: {name}
@@ -55,7 +58,7 @@ def main():
     ap = argparse.ArgumentParser(description="Cria o esqueleto de uma skill")
     ap.add_argument("name", help="nome kebab-case, igual ao diretório")
     ap.add_argument("--description", required=True,
-                    help="descrição em inglês: o que faz e quando usar")
+                    help="descrição em inglês: gatilho positivo e negativo, até 40 palavras")
     ap.add_argument("--with-tests", action="store_true",
                     help="cria package.json privado e tests/tests.test.ts")
     ap.add_argument("--root", default=".")
@@ -66,6 +69,12 @@ def main():
         fail(f"nome deve ser kebab-case com até {MAX_NAME} caracteres")
     if not description or len(description) > MAX_DESCRIPTION:
         fail(f"description deve ter entre 1 e {MAX_DESCRIPTION} caracteres")
+    if len(description.split()) > MAX_DESCRIPTION_WORDS:
+        fail(f"description deve ter até {MAX_DESCRIPTION_WORDS} palavras")
+    if not POSITIVE_TRIGGER_RE.search(description):
+        fail("description deve ser só gatilho positivo (Use when / Use only / Use for)")
+    if not NEGATIVE_TRIGGER_RE.search(description):
+        fail("description deve declarar quando não usar (Do not / Don't / Never)")
 
     skill_dir = Path(args.root) / "skills" / name
     if skill_dir.exists():

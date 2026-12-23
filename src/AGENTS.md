@@ -34,7 +34,7 @@
 
 - Do not rely on stdin for prompts in scripts reachable through `curl | sh`.
 - Do not overwrite user files in `--init` non-empty destinations.
-- Do not remove local extra files during `update`; current behavior copies remote files over the target without pruning extras.
+- Do not remove local extra files from the update target; `update` copies remote files over the target without pruning extras there. After a global update it does report and remove orphan or broken secondary harness symlinks.
 - Do not add production-only behavior without a matching test script case.
 - Do not assume a root `install.sh` exists; stale references should be cleaned when touched.
 

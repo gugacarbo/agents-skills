@@ -11,7 +11,10 @@
       "scripts/new-skill",
       "scripts/skills-check",
       "src/build.sh",
-      "src/tests/skills-tooling.test.ts"
+      "src/install.sh",
+      "src/update.sh",
+      "src/tests/skills-tooling.test.ts",
+      "src/tests/update.test.ts"
     ]
   }
 ]

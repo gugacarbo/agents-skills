@@ -79,6 +79,7 @@ describe("skill build", () => {
 
 			expectExists(join(output, "commit-changes", "SKILL.md"));
 			expectExists(join(output, "orchestrate-implementation", "SKILL.md"));
+			expectAbsent(join(output, "using-git-worktrees"));
 			expectAbsent(join(output, "stale-skill"));
 			expectAbsent(join(output, "skill-master", "dev"));
 			expectAbsent(join(output, "orchestrate-implementation", "tests"));

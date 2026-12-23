@@ -51,7 +51,7 @@ rtk bash src/tests/orchestrator.sh
 
 - Não leia prompts apenas de stdin; `curl | sh` precisa de `/dev/tty` ou do seam `AGENTS_SKILLS_PROMPT_INPUT`.
 - Não adicione um `install.sh` na raiz; o ponto público é `skills.sh install`.
-- Não remova arquivos locais extras no `update`; ele sobrescreve/adiciona arquivos remotos sem podar o destino.
+- Não remova arquivos locais extras no destino do `update`; ele sobrescreve/adiciona arquivos remotos sem podar esse destino. Depois de atualizar `~/.agents/skills`, o comando relata e remove symlinks órfãos ou quebrados nos destinos secundários.
 - Ao criar arquivos novos, lembre que a raiz usa `.gitignore` allowlist.
 
 ## Pacote de distribuição
