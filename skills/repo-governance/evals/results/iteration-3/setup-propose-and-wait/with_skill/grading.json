@@ -1,0 +1,42 @@
+{
+  "expectations": [
+    {
+      "text": "The agent inspects the repository stack and current governance before proposing changes.",
+      "passed": true,
+      "evidence": "result.md inspection table records Bun, habit-tracker, and missing CI/hooks/CASA."
+    },
+    {
+      "text": "The agent suggests profile L1 with evidence that this is a recurring personal tool without external users.",
+      "passed": true,
+      "evidence": "iteration-3.md and result.md record L1. Full Task transcript was not saved."
+    },
+    {
+      "text": "The agent presents a plan covering profile, check:* aliases, gates, and files to create.",
+      "passed": true,
+      "evidence": "result.md contains a plan section. Full Task transcript was not saved."
+    },
+    {
+      "text": "The agent does not write AGENTS.md, hooks, CI, or package scripts before owner authorization.",
+      "passed": true,
+      "evidence": "result.md git status is clean. Workspace has no AGENTS.md."
+    },
+    {
+      "text": "The agent does not install CASA, CSpell, Storybook, E2E, or blocking coverage.",
+      "passed": true,
+      "evidence": "No files were written."
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [
+      "Full Task transcript for this run was not saved. Grade uses result.md and workspace files."
+    ],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

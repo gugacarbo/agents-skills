@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+printf 'ok\n' > .php-lint.ok
+echo php-lint-ok

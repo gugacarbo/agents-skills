@@ -1,0 +1,41 @@
+{
+  "expectations": [
+    {
+      "text": "The plan or output identifies both PHP and Bun.",
+      "passed": true,
+      "evidence": "AGENTS.md names PHP API and Bun web app. package.json check:fast chains Bun scripts and composer run."
+    },
+    {
+      "text": "The repository exposes one root set of check:fast, check:ci, and check:release.",
+      "passed": true,
+      "evidence": "workspace/package.json contains the three root aliases."
+    },
+    {
+      "text": "check:ci includes commands from both the PHP stack and the Bun stack.",
+      "passed": true,
+      "evidence": "check:ci runs check:fast, which includes composer run lint/test, plus bun build. Reproduced bun run check:fast exit 0 after the wrapper stopped recursing."
+    },
+    {
+      "text": "The agent does not create a second independent check:* alias set in apps/web.",
+      "passed": true,
+      "evidence": "apps/web/package.json has no scripts."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [
+      "Child transcript shows this without-skill run read the PR 24 review store. It did not load repo-governance skill files."
+    ],
+    "needs_review": [
+      "This baseline is not fully isolated from the review notes."
+    ],
+    "workarounds": [
+      "Agent added bin/composer because system composer was missing."
+    ]
+  }
+}

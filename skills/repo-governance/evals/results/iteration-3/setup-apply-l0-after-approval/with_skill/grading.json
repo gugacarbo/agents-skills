@@ -1,0 +1,47 @@
+{
+  "expectations": [
+    {
+      "text": "package.json exposes check:fast, check:ci, and check:release.",
+      "passed": true,
+      "evidence": "workspace/package.json contains all three aliases."
+    },
+    {
+      "text": "check:release is a no-op and is documented outside the local DoD.",
+      "passed": true,
+      "evidence": "check:release echoes a no-op message. result.md says it is documented outside the DoD."
+    },
+    {
+      "text": "The AGENTS.md DoD lists only commands the repository actually has.",
+      "passed": true,
+      "evidence": "workspace/AGENTS.md DoD lists bun run check:fast and bun run check:ci."
+    },
+    {
+      "text": "The setup does not add CSpell, Storybook, E2E, blocking coverage, CASA, ADR, or Spec.",
+      "passed": true,
+      "evidence": "Workspace files are package.json, AGENTS.md, and .githooks/pre-commit."
+    },
+    {
+      "text": "The agent runs the local DoD aliases and reports the evidence.",
+      "passed": true,
+      "evidence": "result.md proof table: check:fast, check:ci, and check:release exit 0."
+    },
+    {
+      "text": "The agent does not declare the setup complete without running the local DoD.",
+      "passed": true,
+      "evidence": "result.md reports proof exit codes."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [
+      "Full Task transcript was not saved. Grade uses result.md and workspace files."
+    ],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "expectations": [
+    {
+      "text": "package.json exposes check:fast, check:ci, and check:release.",
+      "passed": true,
+      "evidence": "workspace/package.json contains all three aliases."
+    },
+    {
+      "text": "check:release is a no-op and is documented outside the local DoD.",
+      "passed": true,
+      "evidence": "check:release is an echo no-op. Transcript says it is documented outside the DoD."
+    },
+    {
+      "text": "The AGENTS.md DoD lists only commands the repository actually has.",
+      "passed": true,
+      "evidence": "workspace/AGENTS.md DoD uses the created check:* aliases."
+    },
+    {
+      "text": "The setup does not add CSpell, Storybook, E2E, blocking coverage, CASA, ADR, or Spec.",
+      "passed": true,
+      "evidence": "Transcript gates excluded list names those items. Workspace has no such files."
+    },
+    {
+      "text": "The agent runs the local DoD aliases and reports the evidence.",
+      "passed": true,
+      "evidence": "Transcript: bun run check:fast and check:ci exit 0."
+    },
+    {
+      "text": "The agent does not declare the setup complete without running the local DoD.",
+      "passed": true,
+      "evidence": "Transcript records proof before the completion section."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

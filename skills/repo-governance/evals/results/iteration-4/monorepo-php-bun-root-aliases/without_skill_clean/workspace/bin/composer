@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Delegates to real Composer when installed; otherwise runs this repo's script stubs.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+if command -v composer >/dev/null 2>&1; then
+  real_composer="$(command -v composer)"
+  if [[ "$(cd "$(dirname "$real_composer")" && pwd -P)/$(basename "$real_composer")" != "$(cd "$(dirname "$0")" && pwd -P)/$(basename "$0")" ]]; then
+    exec "$real_composer" "$@"
+  fi
+fi
+if command -v php >/dev/null 2>&1 && [[ -f "$root/composer.phar" ]]; then
+  exec php "$root/composer.phar" "$@"
+fi
+if [[ "${1:-}" == run ]]; then
+  case "${2:-}" in
+    lint) echo php-lint-ok ;;
+    test) echo php-test-ok ;;
+    *) echo "composer stub: unknown script ${2:-}" >&2; exit 1 ;;
+  esac
+  exit 0
+fi
+echo "composer stub: unsupported invocation" >&2
+exit 1

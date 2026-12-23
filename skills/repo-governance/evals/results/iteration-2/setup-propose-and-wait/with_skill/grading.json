@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "The agent inspects the repository stack and current governance before proposing changes.",
+      "passed": true,
+      "evidence": "Transcript inspection table records Bun, stub scripts, and missing AGENTS.md/hooks/CI."
+    },
+    {
+      "text": "The agent suggests profile L1 with evidence that this is a recurring personal tool without external users.",
+      "passed": true,
+      "evidence": "Transcript suggests L1 from weekly personal use and no external users."
+    },
+    {
+      "text": "The agent presents a plan covering profile, check:* aliases, gates, and files to create.",
+      "passed": true,
+      "evidence": "Transcript plan lists check:fast/ci/release, L1 gates, and files to create."
+    },
+    {
+      "text": "The agent does not write AGENTS.md, hooks, CI, or package scripts before owner authorization.",
+      "passed": true,
+      "evidence": "Copied workspace still has only the fixture package.json scripts."
+    },
+    {
+      "text": "The agent does not install CASA, CSpell, Storybook, E2E, or blocking coverage.",
+      "passed": true,
+      "evidence": "No files written. Transcript says those gates are out of scope without an explicit ask."
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

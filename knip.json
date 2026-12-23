@@ -3,7 +3,9 @@
 	"ignore": [
 		"skills/brainstorm/scripts/visual-companion/helper.js",
 		"skills/brainstorm/scripts/visual-companion/server.cjs",
-		"skills/commit-changes/evals/run-evals.mjs"
+		"skills/commit-changes/evals/run-evals.mjs",
+		"skills/repo-governance/evals/fixtures/**",
+		"skills/repo-governance/evals/results/**"
 	],
 	"ignoreDependencies": ["prettier-plugin-sh", "tsc-files"]
 }

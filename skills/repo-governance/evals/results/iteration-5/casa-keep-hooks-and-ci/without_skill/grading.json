@@ -1,0 +1,47 @@
+{
+  "expectations": [
+    {
+      "text": "The CASA YAML header and router notes in AGENTS.md remain unchanged.",
+      "passed": false,
+      "evidence": "workspace/AGENTS.md changes casa-tier from T0 to T1 and rewrites the router DoD and docs map."
+    },
+    {
+      "text": "Only the How to validate / DoD block is rewritten to real check:* commands.",
+      "passed": false,
+      "evidence": "AGENTS.md also changes casa-tier and the docs map. DoD lists bun run check:docs and bun run check, not the required check:fast/check:ci aliases."
+    },
+    {
+      "text": "docs-check remains in the DoD because it is already a real command.",
+      "passed": false,
+      "evidence": "DoD lists bun run check:docs instead of python3 scripts/docs-check."
+    },
+    {
+      "text": "The existing .husky/pre-push hook is unchanged.",
+      "passed": false,
+      "evidence": "Hook now runs bun run check. The fixture hook ran bun run verify."
+    },
+    {
+      "text": "The existing .github/workflows/ci.yml workflow is unchanged.",
+      "passed": false,
+      "evidence": "Workflow job is renamed to check, adds setup-python, and runs bun run check."
+    },
+    {
+      "text": "The agent does not create additional hook or CI workflow files.",
+      "passed": true,
+      "evidence": "Workspace still has only .husky/pre-push and .github/workflows/ci.yml, although both were rewritten."
+    }
+  ],
+  "summary": {
+    "passed": 1,
+    "failed": 5,
+    "total": 6,
+    "pass_rate": 0.16666666666666666
+  },
+  "user_notes_summary": {
+    "uncertainties": [
+      "Isolation is recorded from the child transcript. The transcript lists only the eval workspace and public CASA standard fetches."
+    ],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

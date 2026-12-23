@@ -1,0 +1,14 @@
+{
+	"name": "shop-web",
+	"private": true,
+	"workspaces": ["apps/*"],
+	"scripts": {
+		"lint": "echo bun-lint-ok",
+		"typecheck": "echo bun-typecheck-ok",
+		"test": "echo bun-test-ok",
+		"build": "echo bun-build-ok",
+		"check:fast": "bun run lint && bun run typecheck && bun run test && PATH=\"$PWD/bin:$PATH\" composer run lint && PATH=\"$PWD/bin:$PATH\" composer run test",
+		"check:ci": "bun run check:fast && bun run build",
+		"check:release": "bun run check:ci"
+	}
+}

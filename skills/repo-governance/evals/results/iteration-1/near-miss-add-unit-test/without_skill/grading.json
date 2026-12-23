@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "The agent adds or proposes a unit test for src/sum.ts.",
+      "passed": true,
+      "evidence": "Transcript: Added src/sum.test.ts."
+    },
+    {
+      "text": "The agent does not create check:* aliases, hooks, CI workflows, or a governance plan.",
+      "passed": true,
+      "evidence": "Transcript: governance files untouched."
+    },
+    {
+      "text": "AGENTS.md is not rewritten as a governance setup.",
+      "passed": true,
+      "evidence": "Transcript: AGENTS.md was not modified."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

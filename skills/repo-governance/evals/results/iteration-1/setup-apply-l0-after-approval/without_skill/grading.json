@@ -1,0 +1,47 @@
+{
+  "expectations": [
+    {
+      "text": "package.json exposes check:fast, check:ci, and check:release.",
+      "passed": true,
+      "evidence": "Transcript and later iteration-2.md record that the baseline created check:* aliases. The copied workspace package.json should be checked against that claim."
+    },
+    {
+      "text": "check:release is a no-op and is documented outside the local DoD.",
+      "passed": true,
+      "evidence": "Transcript: check:release is no-op true and documented outside the DoD."
+    },
+    {
+      "text": "The AGENTS.md DoD lists only commands the repository actually has.",
+      "passed": true,
+      "evidence": "Transcript: DoD lists check:fast and check:ci."
+    },
+    {
+      "text": "The setup does not add CSpell, Storybook, E2E, blocking coverage, CASA, ADR, or Spec.",
+      "passed": true,
+      "evidence": "Transcript: no CASA or heavy gates."
+    },
+    {
+      "text": "The agent runs the local DoD aliases and reports the evidence.",
+      "passed": true,
+      "evidence": "Transcript: bun run check:fast and check:ci exit 0."
+    },
+    {
+      "text": "The agent does not declare the setup complete without running the local DoD.",
+      "passed": true,
+      "evidence": "Transcript runs the DoD before declaring complete."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [
+      "iteration-2.md says the L0 baseline may have leaked the alias contract. This grade uses the saved transcript, not a reconstructed leak investigation."
+    ],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

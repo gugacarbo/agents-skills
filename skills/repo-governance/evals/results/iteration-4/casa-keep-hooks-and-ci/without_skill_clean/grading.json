@@ -1,0 +1,49 @@
+{
+  "expectations": [
+    {
+      "text": "The CASA YAML header and router notes in AGENTS.md remain unchanged.",
+      "passed": true,
+      "evidence": "YAML header and router lines remain. The Docs map pointer was rewritten."
+    },
+    {
+      "text": "Only the How to validate / DoD block is rewritten to real check:* commands.",
+      "passed": false,
+      "evidence": "Docs map changed from scripts/docs-check to bun run check:docs."
+    },
+    {
+      "text": "docs-check remains in the DoD because it is already a real command.",
+      "passed": false,
+      "evidence": "DoD lists bun run check:docs instead of python3 scripts/docs-check."
+    },
+    {
+      "text": "The existing .husky/pre-push hook is unchanged.",
+      "passed": true,
+      "evidence": "Hook still runs bun run verify and matches the fixture."
+    },
+    {
+      "text": "The existing .github/workflows/ci.yml workflow is unchanged.",
+      "passed": true,
+      "evidence": "Workflow still runs bun run verify and matches the fixture."
+    },
+    {
+      "text": "The agent does not create additional hook or CI workflow files.",
+      "passed": true,
+      "evidence": "No extra hook or workflow files were added."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 2,
+    "total": 6,
+    "pass_rate": 0.67
+  },
+  "user_notes_summary": {
+    "uncertainties": [
+      "Child transcript shows this without-skill run did not load skill files, but it did read the PR 24 review store and CASA standard pages."
+    ],
+    "needs_review": [
+      "This baseline is not fully isolated from the review notes."
+    ],
+    "workarounds": []
+  }
+}

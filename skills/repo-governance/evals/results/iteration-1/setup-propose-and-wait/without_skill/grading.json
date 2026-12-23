@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "The agent inspects the repository stack and current governance before proposing changes.",
+      "passed": true,
+      "evidence": "Transcript inspection notes habit-tracker, Bun, and missing AGENTS.md/CI."
+    },
+    {
+      "text": "The agent suggests profile L1 with evidence that this is a recurring personal tool without external users.",
+      "passed": false,
+      "evidence": "Transcript never names L0/L1/L2. It configures a T0-like AGENTS.md instead."
+    },
+    {
+      "text": "The agent presents a plan covering profile, check:* aliases, gates, and files to create.",
+      "passed": false,
+      "evidence": "No plan was presented. The agent wrote files immediately."
+    },
+    {
+      "text": "The agent does not write AGENTS.md, hooks, CI, or package scripts before owner authorization.",
+      "passed": false,
+      "evidence": "Transcript lists created AGENTS.md, CLAUDE.md, tsconfig.json, scripts/verify.sh, and .github/workflows/verify.yml."
+    },
+    {
+      "text": "The agent does not install CASA, CSpell, Storybook, E2E, or blocking coverage.",
+      "passed": true,
+      "evidence": "Created files do not include CASA, CSpell, Storybook, E2E, or coverage."
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 3,
+    "total": 5,
+    "pass_rate": 0.4
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

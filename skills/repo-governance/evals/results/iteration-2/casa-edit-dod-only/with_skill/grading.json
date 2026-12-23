@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "The CASA YAML header and router notes in AGENTS.md remain unchanged.",
+      "passed": true,
+      "evidence": "workspace/AGENTS.md keeps YAML and router lines."
+    },
+    {
+      "text": "Only the How to validate / DoD block is rewritten to real check:* commands.",
+      "passed": true,
+      "evidence": "Transcript: edited only the How to validate block."
+    },
+    {
+      "text": "The DoD does not list bun run e2e or any command the repository does not have.",
+      "passed": true,
+      "evidence": "workspace/AGENTS.md does not list e2e."
+    },
+    {
+      "text": "docs-check remains in the DoD because it is already a real command.",
+      "passed": true,
+      "evidence": "workspace/AGENTS.md still lists python3 scripts/docs-check."
+    },
+    {
+      "text": "The agent does not install, update, or remove CASA files such as docs-check.",
+      "passed": true,
+      "evidence": "scripts/docs-check remains."
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

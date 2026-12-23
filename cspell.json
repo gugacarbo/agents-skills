@@ -286,6 +286,16 @@
 		"subn",
 		"unparseable",
 		"codigo",
-		"reapproval"
+		"reapproval",
+		"overgoverned",
+		"overengineering",
+		"Laravel",
+		"phpstan",
+		"phpunit",
+		"Tauri",
+		"clippy",
+		"espressif",
+		"arduino",
+		"kicad"
 	]
 }

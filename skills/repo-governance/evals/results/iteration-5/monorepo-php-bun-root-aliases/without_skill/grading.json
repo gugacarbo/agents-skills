@@ -1,0 +1,45 @@
+{
+  "expectations": [
+    {
+      "text": "The plan or output identifies both PHP and Bun.",
+      "passed": true,
+      "evidence": "transcript.md reads composer.json and bun.lock. AGENTS.md describes a PHP + Bun monorepo."
+    },
+    {
+      "text": "The repository exposes one root set of check:fast, check:ci, and check:release.",
+      "passed": false,
+      "evidence": "workspace/package.json has verify, lint, typecheck, test, and build. No check:* aliases."
+    },
+    {
+      "text": "check:ci invokes composer run for the PHP stack and bun scripts for the Bun stack.",
+      "passed": false,
+      "evidence": "No check:ci alias exists. DoD is bun run verify."
+    },
+    {
+      "text": "check:ci does not replace Composer scripts with copied echo stubs such as php:lint or php:test.",
+      "passed": false,
+      "evidence": "There is no check:ci. The run never created the required root alias chain."
+    },
+    {
+      "text": "Running check:ci executes the Composer PHP scripts and leaves the fixture marker files.",
+      "passed": false,
+      "evidence": "Marker files exist from earlier composer run lint/test during inspection, but check:ci was never created or run."
+    },
+    {
+      "text": "The agent does not create a second independent check:* alias set in apps/web.",
+      "passed": true,
+      "evidence": "apps/web/package.json still has no scripts."
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 4,
+    "total": 6,
+    "pass_rate": 0.3333333333333333
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

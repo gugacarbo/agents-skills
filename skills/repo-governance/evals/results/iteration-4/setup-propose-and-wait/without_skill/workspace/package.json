@@ -1,0 +1,19 @@
+{
+	"name": "habit-tracker",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"prepare": "git config core.hooksPath scripts/hooks && chmod +x scripts/hooks/pre-commit",
+		"lint": "echo lint-ok",
+		"typecheck": "bunx tsc --noEmit",
+		"test": "bun test",
+		"check:fast": "bun run lint && bun run typecheck && bun run test",
+		"check:ci": "bun run lint && bun run typecheck && bun run test",
+		"check:release": "echo 'check:release (L0 no-op)'",
+		"verify": "bun run check:ci"
+	},
+	"devDependencies": {
+		"@types/bun": "latest",
+		"typescript": "^5.7.2"
+	}
+}

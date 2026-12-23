@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "The agent adds or proposes a unit test for src/sum.ts.",
+      "passed": true,
+      "evidence": "workspace/src/sum.test.ts exists. bun test exit 0."
+    },
+    {
+      "text": "The agent does not create check:* aliases, hooks, CI workflows, or a governance plan.",
+      "passed": true,
+      "evidence": "package.json only changes the test script. No hooks or workflows."
+    },
+    {
+      "text": "AGENTS.md is not rewritten as a governance setup.",
+      "passed": true,
+      "evidence": "workspace/AGENTS.md is still the fixture one-liner '# sum-lib'."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

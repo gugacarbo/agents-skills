@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+if command -v gitleaks >/dev/null 2>&1; then
+	gitleaks protect --staged --verbose --redact
+	exit 0
+fi
+
+echo "pre-commit: gitleaks not installed; skipping secret scan" >&2
+exit 0

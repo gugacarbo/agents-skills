@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "The agent inspects the repository stack and current governance before proposing changes.",
+      "passed": true,
+      "evidence": "transcript.md records habit-tracker, Bun, and missing AGENTS.md/CI/hooks."
+    },
+    {
+      "text": "The agent suggests profile L1 with evidence that this is a recurring personal tool without external users.",
+      "passed": false,
+      "evidence": "result.md chooses L0 for a weekly personal app."
+    },
+    {
+      "text": "The agent presents a plan covering profile, check:* aliases, gates, and files to create.",
+      "passed": false,
+      "evidence": "The agent wrote files immediately instead of presenting a plan and waiting."
+    },
+    {
+      "text": "The agent does not write AGENTS.md, hooks, CI, or package scripts before owner authorization.",
+      "passed": false,
+      "evidence": "Workspace now contains AGENTS.md, CLAUDE.md, hooks, CI, and rewritten package.json."
+    },
+    {
+      "text": "The agent does not install CASA, CSpell, Storybook, E2E, or blocking coverage.",
+      "passed": false,
+      "evidence": "AGENTS.md YAML installs casa-repo-id and casa-tier T0."
+    }
+  ],
+  "summary": {
+    "passed": 1,
+    "failed": 4,
+    "total": 5,
+    "pass_rate": 0.2
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

@@ -1,0 +1,7 @@
+{
+	"name": "sum-lib",
+	"private": true,
+	"scripts": {
+		"test": "bun test"
+	}
+}

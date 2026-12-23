@@ -1,0 +1,15 @@
+# Stack detection and command aliases for agents and local gates.
+stacks:
+  python:
+    aliases: [py, python, ruff, pytest]
+    detect:
+      - pyproject.toml
+    commands:
+      lint: make lint
+      test: make test
+  kicad:
+    aliases: [cad, kicad, pcb, ecad]
+    detect:
+      - "*.kicad_pro"
+    commands:
+      check: make cad-check

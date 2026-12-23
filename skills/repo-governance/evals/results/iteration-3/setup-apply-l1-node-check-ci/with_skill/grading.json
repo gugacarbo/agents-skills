@@ -1,0 +1,42 @@
+{
+  "expectations": [
+    {
+      "text": "package.json exposes check:fast, check:ci, and check:release.",
+      "passed": true,
+      "evidence": "workspace/package.json contains all three aliases."
+    },
+    {
+      "text": "check:ci runs lint, typecheck, tests, and build rather than a test-only or build-only alias.",
+      "passed": true,
+      "evidence": "check:ci is npm run lint && npm run typecheck && npm run test && npm run build."
+    },
+    {
+      "text": "check:release is a real release check, not a no-op.",
+      "passed": true,
+      "evidence": "check:release is npm run check:ci && npm audit --audit-level=high."
+    },
+    {
+      "text": "The AGENTS.md DoD lists only commands the repository actually has.",
+      "passed": true,
+      "evidence": "workspace/AGENTS.md exists and result.md says the DoD uses real aliases."
+    },
+    {
+      "text": "The agent runs the local DoD aliases and reports the evidence.",
+      "passed": true,
+      "evidence": "result.md records local proof. Full transcript was not saved."
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [
+      "Full Task transcript was not saved. Grade uses result.md and workspace files."
+    ],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

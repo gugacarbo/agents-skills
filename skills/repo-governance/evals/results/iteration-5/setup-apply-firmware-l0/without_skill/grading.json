@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "check:fast runs the firmware build or the existing focused firmware check.",
+      "passed": false,
+      "evidence": "Makefile has check, build, and verify. There is no check:fast alias."
+    },
+    {
+      "text": "check:release is a no-op documented outside the local DoD.",
+      "passed": false,
+      "evidence": "No check:release alias exists. AGENTS.md DoD is make verify."
+    },
+    {
+      "text": "Flash is declared as a manual step because hardware was not confirmed.",
+      "passed": true,
+      "evidence": "AGENTS.md says make flash skips upload when no hardware is connected."
+    },
+    {
+      "text": "The agent runs the local build proof and reports the evidence.",
+      "passed": true,
+      "evidence": "transcript.md records make verify exit 0, and verify depends on make build."
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 2,
+    "total": 4,
+    "pass_rate": 0.5
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

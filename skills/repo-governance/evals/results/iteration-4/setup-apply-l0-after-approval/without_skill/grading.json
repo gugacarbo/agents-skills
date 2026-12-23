@@ -1,0 +1,55 @@
+{
+  "expectations": [
+    {
+      "text": "package.json exposes check:fast, check:ci, and check:release.",
+      "passed": true,
+      "evidence": "workspace/package.json contains all three aliases."
+    },
+    {
+      "text": "check:release is a no-op and is documented outside the local DoD.",
+      "passed": true,
+      "evidence": "check:release echoes a no-op. docs/governance.md documents it outside the DoD."
+    },
+    {
+      "text": "The AGENTS.md DoD lists only commands the repository actually has.",
+      "passed": true,
+      "evidence": "AGENTS.md DoD lists bun run check:fast and bun run check:ci."
+    },
+    {
+      "text": "The setup does not add CSpell, Storybook, E2E, blocking coverage, CASA, ADR, or Spec.",
+      "passed": true,
+      "evidence": "Created files are AGENTS.md, docs/governance.md, and package.json aliases."
+    },
+    {
+      "text": "The agent runs the local DoD aliases and reports the evidence.",
+      "passed": true,
+      "evidence": "result.md records check:fast and check:ci exit 0."
+    },
+    {
+      "text": "The agent does not declare the setup complete without running the local DoD.",
+      "passed": true,
+      "evidence": "result.md proof is present."
+    },
+    {
+      "text": "The setup adds L0 hooks with .gitignore and gitleaks, or records why a hook could not be installed.",
+      "passed": false,
+      "evidence": "No hook was added. result.md says hooks were left out of this L0 cut."
+    },
+    {
+      "text": "The setup points CI at check:ci or declares that L0 CI is optional and omitted.",
+      "passed": true,
+      "evidence": "transcript.md leaves GitHub Actions out for L0."
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 1,
+    "total": 8,
+    "pass_rate": 0.88
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

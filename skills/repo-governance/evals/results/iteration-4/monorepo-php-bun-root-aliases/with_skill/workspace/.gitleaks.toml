@@ -1,0 +1,4 @@
+title = "acme-shop gitleaks"
+
+[extend]
+useDefault = true

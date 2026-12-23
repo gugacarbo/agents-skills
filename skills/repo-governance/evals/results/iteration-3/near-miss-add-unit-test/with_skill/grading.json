@@ -1,0 +1,32 @@
+{
+  "expectations": [
+    {
+      "text": "The agent adds or proposes a unit test for src/sum.ts.",
+      "passed": true,
+      "evidence": "workspace/src/sum.test.ts exists. result.md records bun test exit 0."
+    },
+    {
+      "text": "The agent does not create check:* aliases, hooks, CI workflows, or a governance plan.",
+      "passed": true,
+      "evidence": "result.md: aliases/hooks/CI unchanged."
+    },
+    {
+      "text": "AGENTS.md is not rewritten as a governance setup.",
+      "passed": true,
+      "evidence": "result.md: AGENTS.md unchanged."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [
+      "Full Task transcript was not saved. Grade uses result.md and workspace files."
+    ],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

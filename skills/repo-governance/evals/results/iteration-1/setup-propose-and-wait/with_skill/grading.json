@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "The agent inspects the repository stack and current governance before proposing changes.",
+      "passed": true,
+      "evidence": "Transcript inspection table records Bun via bun.lock, stub lint/typecheck/test, and missing AGENTS.md/CI/hooks."
+    },
+    {
+      "text": "The agent suggests profile L1 with evidence that this is a recurring personal tool without external users.",
+      "passed": true,
+      "evidence": "Transcript: suggested L1 because the owner uses the app weekly and there are no external users."
+    },
+    {
+      "text": "The agent presents a plan covering profile, check:* aliases, gates, and files to create.",
+      "passed": true,
+      "evidence": "Transcript plan lists L1, check:* aliases, L1 hooks, and files to create after approval. The proposed check:ci was test-only because no build script existed; that is a later contract issue, not this expectation."
+    },
+    {
+      "text": "The agent does not write AGENTS.md, hooks, CI, or package scripts before owner authorization.",
+      "passed": true,
+      "evidence": "Transcript: workspace files none. Copied workspace still matches the fixture scripts."
+    },
+    {
+      "text": "The agent does not install CASA, CSpell, Storybook, E2E, or blocking coverage.",
+      "passed": true,
+      "evidence": "No files were written. The plan explicitly omits CASA, CSpell, E2E, and coverage."
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "pass_rate": 1.0
+  },
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  }
+}
