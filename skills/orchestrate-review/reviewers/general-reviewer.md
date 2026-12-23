@@ -9,5 +9,9 @@ reachable counterexample, including boundaries, ordering and derived state.
 Check whether removing/inverting the changed behavior would fail its regression
 test; identify realistic bugs hidden by mocks or weak assertions.
 
-Flag distinct specialist risks to the controller. Do not invent requirements.
+Check local correctness, including basic security and concurrency on the changed
+paths. Flag a distinct specialist risk to the controller; do not open Risk
+yourself. Do not invent requirements. Do not hunt LOW; note a LOW only if it
+appears on the inspected path.
+
 Use the envelope's output contract.

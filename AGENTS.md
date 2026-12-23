@@ -63,7 +63,9 @@ bun run verify          # gate completo; o CI roda em cada PR
 
 ## Git & PRs
 
-<!-- Convenções; quando fazer commit; se há remote; se o agente abre PR sem ser pedido. -->
+Use um worktree quando houver WIP, trabalho em paralelo ou pedido explícito. Caso
+contrário, trabalhe no checkout atual se estiver limpo e na branch da tarefa.
+Prefira a ferramenta nativa do harness; recorra a `git worktree` só se não houver.
 
 ## Gotchas
 
