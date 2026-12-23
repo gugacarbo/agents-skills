@@ -181,6 +181,40 @@ copy_remote_files() {
   cp -R "$source_dir/." "$destination_dir/"
 }
 
+same_resolved_dir() {
+  [ "$(resolve_existing_dir "$1")" = "$(resolve_existing_dir "$2")" ]
+}
+
+prune_secondary_orphans() {
+  primary=$1
+  global_target=$(expand_path "~/.agents/skills")
+
+  if ! same_resolved_dir "$primary" "$global_target"; then
+    return 0
+  fi
+
+  for secondary in \
+    "$(expand_path "~/.claude/skills")" \
+    "$(expand_path "~/.gemini/skills")" \
+    "$(expand_path "~/.gemini/config/skills")" \
+    "$(expand_path "~/.codex/skills")"; do
+    [ -d "$secondary" ] || continue
+    same_resolved_dir "$secondary" "$primary" && continue
+
+    for entry in "$secondary"/* "$secondary"/.[!.]* "$secondary"/..?*; do
+      [ -L "$entry" ] || continue
+      skill_name=${entry##*/}
+      if [ -e "$entry" ] && [ -d "$primary/$skill_name" ]; then
+        continue
+      fi
+
+      warn "Symlink órfão em $secondary: $skill_name"
+      rm -f "$entry"
+      info "Symlink órfão removido: $skill_name"
+    done
+  done
+}
+
 while [ $# -gt 0 ]; do
   case "$1" in
     -p | --path)
@@ -254,6 +288,7 @@ fi
 
 if remote_matches_local "$REMOTE_ROOT" "$UPDATE_TARGET"; then
   success "Instalação local já está atualizada"
+  prune_secondary_orphans "$UPDATE_TARGET"
   exit 0
 fi
 
@@ -266,4 +301,5 @@ elif ! confirm "Sobrescrever os arquivos em $UPDATE_TARGET com a versão remota?
 fi
 
 copy_remote_files "$REMOTE_ROOT" "$UPDATE_TARGET"
+prune_secondary_orphans "$UPDATE_TARGET"
 success "Atualização concluída em $UPDATE_TARGET"

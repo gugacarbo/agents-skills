@@ -1,6 +1,6 @@
 ---
 name: brainstorm
-description: "Resolves material decisions about intent, trade-offs, success criteria, or scope that cannot be discovered from the repository, with an ephemeral in-browser visual companion for mockups and diagrams. Use when the user invokes /brainstorm or when a pre-issue decision needs interactive clarification."
+description: "Use when a material intent or scope decision needs interactive clarification. Do not use for plans, code, or facts the repository already answers."
 ---
 
 # Brainstorm
@@ -11,14 +11,14 @@ a sessão visual nunca é fonte normativa.
 
 ## Router
 
-| Operação                    | Carregar                                     |
-| --------------------------- | -------------------------------------------- |
-| Entrevista de intenção      | [`references/brainstorm.md`](references/brainstorm.md) |
-| Companheiro visual          | [`references/visual-companion.md`](references/visual-companion.md) |
+| Operação               | Carregar                                                           |
+| ---------------------- | ------------------------------------------------------------------ |
+| Entrevista de intenção | [`references/brainstorm.md`](references/brainstorm.md)             |
+| Companheiro visual     | [`references/visual-companion.md`](references/visual-companion.md) |
 
 ## Entradas
 
-| Invocação              | Resultado                                              |
-| ---------------------- | ------------------------------------------------------ |
-| `/brainstorm`          | Inicia entrevista de intenção para decisões materiais. |
-| `/brainstorm visual`   | Oferece o companheiro visual após aprovação.           |
+| Invocação            | Resultado                                              |
+| -------------------- | ------------------------------------------------------ |
+| `/brainstorm`        | Inicia entrevista de intenção para decisões materiais. |
+| `/brainstorm visual` | Oferece o companheiro visual após aprovação.           |

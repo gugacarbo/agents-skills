@@ -1,10 +1,12 @@
 import { describe, expect, test } from "bun:test";
+import { lstatSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import {
 	cleanup,
 	copy,
 	createArchive,
 	ensureDir,
+	expectAbsent,
 	expectFailure,
 	expectFileContains,
 	expectSuccess,
@@ -134,6 +136,39 @@ describe("skill updater", () => {
 			const result = runUpdater(archivePath, ["--path", target, "--yes"]);
 			expectSuccess(result);
 			expectFileContains(skillPath, "version: remote");
+		} finally {
+			cleanup(temporaryRoot);
+		}
+	});
+
+	test("reports and removes orphan secondary symlinks after a global update", () => {
+		const temporaryRoot = makeTempDir("update-orphan-test");
+		try {
+			const archivePath = makeArchive(temporaryRoot, "remote");
+			const home = join(temporaryRoot, "home");
+			const target = join(home, ".agents", "skills");
+			const claudeTarget = join(home, ".claude", "skills");
+			write(
+				join(target, fixtureSkill, "SKILL.md"),
+				`---\nname: ${fixtureSkill}\n---\nversion: local\n`,
+			);
+			ensureDir(claudeTarget);
+			symlinkSync(
+				join(target, "retired-skill"),
+				join(claudeTarget, "retired-skill"),
+			);
+			const result = run([updater, "--path", target, "--yes"], {
+				env: {
+					HOME: home,
+					AGENTS_SKILLS_ARCHIVE_URL: `file://${archivePath}`,
+				},
+			});
+			expectSuccess(result);
+			expect(result.output).toContain("órfão");
+			expectAbsent(join(claudeTarget, "retired-skill"));
+			expect(lstatSync(join(target, fixtureSkill)).isSymbolicLink()).toBe(
+				false,
+			);
 		} finally {
 			cleanup(temporaryRoot);
 		}

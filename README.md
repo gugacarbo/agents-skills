@@ -33,10 +33,10 @@ frontmatter e o que é publicado estão em
 
 ```sh
 bun install
-bun run new-skill minha-skill --description "Use when ..." --with-tests
+bun run new-skill minha-skill --description "Use when ... Do not use ..." --with-tests
 bun run test            # testes globais e das skills com package.json
 bun run validate:skills # validações declaradas por skill (evals.json etc.)
-bun run skills-check    # grafo de arquivos, frontmatter e nomes reservados
+bun run skills-check    # grafo, frontmatter, teto, description, portabilidade e inventário
 bun run verify          # tudo acima + lint, typecheck, spellcheck e build
 bun run build           # gera dist/skills/ sem tocar a instalação local
 bun run deploy          # build + substitui ~/.agents/skills por dist/skills
@@ -197,12 +197,23 @@ AGENTS_SKILLS_OWNER=meu-fork AGENTS_SKILLS_REF=v1.2.0 ./skills.sh install --glob
 
 O comando `./skills.sh install` copia as skills de `dist/skills/` diretamente
 para o destino escolhido. Nomes posicionais limitam a cópia às skills
-selecionadas. A pasta `skills/` é a fonte; o CI gera o pacote de distribuição ao publicar uma tag `v*`. Depois da instalação, o comando oferece instalar a mesma
-seleção para `~/.claude/skills`, `~/.gemini/skills`, `~/.gemini/config/skills` e `~/.codex/skills`; cada
-destino já usado como principal não entra na pergunta. Ao aceitar, o
-instalador pergunta se deve criar symlinks apontando para o destino principal
-(padrão); respondendo `n`, ele faz uma cópia independente que preserva skills
-já existentes em cada destino.
+selecionadas. A pasta `skills/` é a fonte única; o CI gera o pacote de
+distribuição ao publicar uma tag `v*`. Depois da instalação, o comando oferece
+instalar a mesma seleção para `~/.claude/skills`, `~/.gemini/skills`,
+`~/.gemini/config/skills` e `~/.codex/skills`; cada destino já usado como
+principal não entra na pergunta. Ao aceitar, o instalador pergunta se deve
+criar symlinks apontando para o destino principal (padrão); respondendo `n`,
+ele faz uma cópia independente que preserva skills já existentes em cada
+destino.
+
+OpenCode lê a fonte global `~/.agents/skills` (e, por compatibilidade,
+`~/.claude/skills`). Não é necessário copiar o pacote para
+`~/.config/opencode/skills`. Em um repositório consumidor, commitar só
+`.agents/skills` e gerar a árvore do outro harness por symlink; o
+`skills-check` falha se a mesma skill divergir entre essas árvores.
+
+O `update` da fonte global (`~/.agents/skills`) relata e remove symlinks
+órfãos ou quebrados nos destinos secundários.
 
 ## Distribuição por GitHub Releases
 
