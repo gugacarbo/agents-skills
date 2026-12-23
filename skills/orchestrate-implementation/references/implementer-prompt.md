@@ -67,8 +67,9 @@ Subagent:
       write set. If an unexpected required write would make the unit conflict
       with another parallel unit, stop and report NEEDS_CONTEXT.
     - Edit and commit only inside the assigned Workspace. For sequential units,
-      that Workspace is the integration worktree and edits/commits there are
-      explicitly authorized. Parallel units must not touch the integration worktree.
+      that Workspace is the integration workspace and edits/commits there are
+      explicitly authorized. Parallel units must not touch the integration
+      workspace.
     - Do not pull, merge, rebase, cherry-pick, or switch branches; those integration
       operations belong to the controller.
     - Follow repository instructions and existing patterns.

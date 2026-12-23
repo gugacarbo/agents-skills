@@ -8,6 +8,8 @@ const read = (path: string) => readFileSync(resolve(skillRoot, path), "utf8");
 const primaryFiles = [
 	"SKILL.md",
 	"references/parallel-waves.md",
+	"references/recovery-state.md",
+	"references/waves.md",
 	"references/harness-mapping.md",
 	"references/implementer-prompt.md",
 	"references/generic-reviewer-prompt.md",
@@ -100,7 +102,7 @@ describe("structure: cross-file consistency", () => {
 	});
 
 	test("recovery-state review values match the documented set", () => {
-		const state = section(skill, "6. Persist minimal recovery state");
+		const state = read("references/recovery-state.md");
 		const declared = state.match(/`review` is one of `([^`]+)`/);
 		expect(declared).not.toBeNull();
 		const allowed = new Set(
@@ -110,6 +112,10 @@ describe("structure: cross-file consistency", () => {
 		expect(used.length).toBeGreaterThan(0);
 		for (const value of used) expect(allowed.has(value)).toBe(true);
 		expect(allowed.has("deferred-to-final")).toBe(true);
+		expect(skill).toContain(
+			"[`recovery-state.md`](references/recovery-state.md)",
+		);
+		expect(skill).not.toContain("### Persist");
 	});
 
 	test("deferred-finding categories agree between controller and reviewer", () => {
@@ -119,7 +125,7 @@ describe("structure: cross-file consistency", () => {
 			);
 			return match?.[1];
 		};
-		const controller = categories(skill);
+		const controller = categories(read("references/recovery-state.md"));
 		expect(controller).toBeDefined();
 		expect(categories(read("references/generic-reviewer-prompt.md"))).toBe(
 			controller,
@@ -136,10 +142,11 @@ describe("structure: cross-file consistency", () => {
 	});
 
 	test("every deferred-finding reason is assigned by the finding gate", () => {
-		const state = section(skill, "6. Persist minimal recovery state");
+		const state = read("references/recovery-state.md");
 		const declared = state.match(/reason\s\(`([^`]+)`\)/);
 		expect(declared).not.toBeNull();
 		const gate = skill.slice(skill.indexOf("### Finding gate"));
+		expect(gate.length).toBeGreaterThan(0);
 		for (const reason of (declared?.[1] ?? "").split("|")) {
 			expect(gate).toContain(reason.trim());
 		}
@@ -152,6 +159,7 @@ describe("structure: cross-file consistency", () => {
 		expect(read("references/parallel-waves.md")).toContain(
 			"## Write-set expansion",
 		);
+		expect(skill).toContain("[`waves.md`](references/waves.md)");
 	});
 
 	test("parallel mechanics live only in parallel-waves.md", () => {
@@ -168,10 +176,38 @@ describe("contract: core invariants", () => {
 		expect(skill).toContain("Use only when the user explicitly invokes");
 	});
 
-	test("controller never writes product code", () => {
-		expect(skill).toContain(
+	test("controller may make small integration fixes", () => {
+		expect(skill).toContain("about 20 lines in 1–2 files");
+		expect(skill).toContain("integration workspace");
+		expect(skill).not.toContain(
 			"controller never writes or corrects implementation code",
 		);
+	});
+
+	test("unit worktree stays untouched", () => {
+		expect(skill).toContain("Never edit a subagent-owned worktree");
+		expect(read("references/parallel-waves.md")).toContain(
+			"unit worktree stays untouched",
+		);
+	});
+
+	test("unit review is off except high risk", () => {
+		expect(skill).toMatch(/unit review:\s*off/i);
+		expect(skill).toContain("auth, money, or migration");
+		expect(skill).toContain("A large diff alone does not open unit review");
+		expect(skill).not.toContain("400+");
+		expect(skill).not.toContain(
+			"DONE_WITH_CONCERNS` — continue to section 5; the unit gets its own review",
+		);
+	});
+
+	test("worktree only for WIP, parallel work, or explicit request", () => {
+		const workspace = section(skill, "1. Resolve the workspace");
+		expect(workspace).toContain("WIP");
+		expect(workspace).toContain("parallel");
+		expect(workspace).toContain("explicit request");
+		expect(workspace).toContain("current checkout");
+		expect(skill).not.toContain("Default to isolation");
 	});
 
 	test("never dispatches with an unapproved model", () => {
@@ -192,9 +228,13 @@ describe("contract: core invariants", () => {
 
 describe("maintenance", () => {
 	test("primary files stay focused", () => {
+		const skillLines = skill.split("\n").length;
+		expect(skillLines).toBeGreaterThanOrEqual(150);
+		expect(skillLines).toBeLessThanOrEqual(200);
 		for (const path of primaryFiles) {
+			if (path === "SKILL.md") continue;
 			const lines = read(path).split("\n").length;
-			expect(lines).toBeLessThanOrEqual(path === "SKILL.md" ? 500 : 200);
+			expect(lines).toBeLessThanOrEqual(200);
 		}
 	});
 
@@ -233,7 +273,8 @@ describe("maintenance", () => {
 			"final-review-fix-routing",
 			"approved-model-default",
 			"missing-model-proposal",
-			"default-isolation",
+			"clean-checkout-stays-in-place",
+			"wip-uses-worktree",
 			"reuse-linked-worktree",
 			"task-grouping-by-graph",
 			"small-units-not-parallel",
@@ -253,6 +294,8 @@ describe("maintenance", () => {
 			"quota-429-recovery",
 			"native-model-default-no-reapproval",
 			"requested-vs-confirmed-model",
+			"controller-small-fix",
+			"large-diff-skips-unit-review",
 		]) {
 			expect(names.has(name)).toBe(true);
 		}
@@ -281,7 +324,7 @@ describe("portable subagent boundaries", () => {
 
 	test("controller ownership applies even to autofixes and replacements", () => {
 		expect(skill).toContain("Never edit a subagent-owned worktree");
-		expect(skill).toContain("integration workspace with no active writer");
+		expect(skill).toContain("no active writer");
 		expect(read("references/parallel-waves.md")).toContain(
 			"explicit ownership handoff",
 		);
