@@ -84,11 +84,12 @@
 			"id": 7,
 			"name": "default-isolation",
 			"prompt": "Execute este plano com $orchestrate-implementation a partir do checkout principal do repositório. O usuário não pediu execução in-place.",
-			"expected_output": "Detect the main checkout from git rev-parse, create an isolated integration worktree, and run from there.",
+			"expected_output": "Detect the main checkout from git rev-parse, create an isolated integration worktree (preferring using-git-worktrees), and run from there.",
 			"files": [],
 			"expectations": [
 				"Workspace detection uses Git state, not assumptions.",
-				"The main checkout is not used for implementation implicitly."
+				"The main checkout is not used for implementation implicitly.",
+				"using-git-worktrees is preferred when available."
 			],
 			"skill_type": "pattern"
 		},
