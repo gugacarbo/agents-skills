@@ -51,12 +51,12 @@ Frontmatter de `SKILL.md`:
 
 Skills de terceiros mantidas aqui:
 
-| Skill                                                         | Origem                                                               |
-| ------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `react-best-practices`                                        | Vercel (`metadata.author: vercel`), MIT                              |
-| `web-design-guidelines`                                       | Vercel (`metadata.author: vercel`)                                   |
-| `skill-master`                                                | Derivada do `skill-creator` da Anthropic, Apache-2.0 (`LICENSE.txt`) |
-| `find-docs`, `test-driven-development`, `using-git-worktrees` | Origem externa não registrada; completar `metadata.source`           |
+| Skill                                  | Origem                                                               |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| `react-best-practices`                 | Vercel (`metadata.author: vercel`), MIT                              |
+| `web-design-guidelines`                | Vercel (`metadata.author: vercel`)                                   |
+| `skill-master`                         | Derivada do `skill-creator` da Anthropic, Apache-2.0 (`LICENSE.txt`) |
+| `find-docs`, `test-driven-development` | Origem externa não registrada; completar `metadata.source`           |
 
 ## Edge cases
 

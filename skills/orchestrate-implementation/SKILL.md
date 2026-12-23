@@ -144,9 +144,8 @@ and resume there instead of creating another.
 
 A reused worktree on a non-default branch keeps that branch as the integration
 branch, with `HEAD` as the run base. On the default branch, create a new branch
-in place instead of another worktree. If the workspace provides the
-`using-git-worktrees` skill, prefer it for worktree mechanics; otherwise use only
-the minimal Git operations necessary.
+in place instead of another worktree. Prefer native worktree tools when the
+harness provides them; otherwise use only the minimal Git operations necessary.
 
 ## 2. Turn plan tasks into execution units
 
