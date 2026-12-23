@@ -1,6 +1,6 @@
 ---
 name: create-issue
-description: "Triages requests and drafts issues using a basic, user-story, or Epic format. Use when creating, refining, or choosing a format for a work-tracking issue."
+description: "Use when creating, refining, or choosing a format for a work-tracking issue. Do not use to start implementation or open a pull request, and do not open a new issue for P2 or P3 unless the user explicitly asks."
 ---
 
 # Create Issue
