@@ -37,8 +37,9 @@ execution metadata.
 
 ## Native delegation
 
-When the harness exposes native agent definitions, read the matching
-`references/*-<harness>.md` if it exists, map this envelope onto the native fields,
-use the native code-reviewer definition when it exists, keep the read-only boundary
-in tool scope plus text, and use the model configured in that native definition as
-the repository mapping without extra per-run approval.
+When the harness exposes native agent definitions (e.g. a `spawn_subagent` tool with
+`agent`, `task`, `context`, `readonly`, `isolation` and `background`), map this envelope
+onto those fields, use the native code-reviewer definition when it exists, set
+`readonly: true` so the read-only boundary is enforced by tool scope plus text, and use
+the model configured in that native definition as the repository mapping without extra
+per-run approval.

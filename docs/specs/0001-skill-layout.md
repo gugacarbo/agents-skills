@@ -86,12 +86,9 @@ Skills de terceiros mantidas aqui:
 | `react-best-practices`                                        | Vercel (`metadata.author: vercel`), MIT                              |
 | `web-design-guidelines`                                       | Vercel (`metadata.author: vercel`)                                   |
 | `skill-master`                                                | Derivada do `skill-creator` da Anthropic, Apache-2.0 (`LICENSE.txt`) |
-| `find-docs`, `test-driven-development`, `using-git-worktrees` | Origem externa não registrada; completar `metadata.source`           |
+| `find-docs`, `test-driven-development`                        | Origem externa não registrada; completar `metadata.source`           |
 
-Enquanto os pacotes de skill da #21 não reescreverem as descriptions, o
-`skills-check` aceita a description atual de `create-issue`, `create-pr`,
-`find-docs`, `orchestrate-implementation`, `test-driven-development` e
-`using-git-worktrees`. O teto de linhas vale para todas as skills.
+O teto de linhas e a description de gatilho valem para todas as skills.
 
 ## Edge cases
 
@@ -135,10 +132,14 @@ bun run skills-check                        # exit 0 depois que os pacotes da #2
 ## Verification
 
 ```text
-bun test src/tests/skills-tooling.test.ts → 18 pass, 0 fail
+bun test src/tests/skills-tooling.test.ts → 19 pass, 0 fail
 bun test src/tests/update.test.ts → 6 pass, 0 fail
 bun test src/tests/build.test.ts → 3 pass, 0 fail
-bun run skills-check → exit 32; teto falhou em create-pr 258/150, find-docs 160/150,
-orchestrate-implementation 495/200, test-driven-development 320/100,
-using-git-worktrees 194/150. commit-changes 114 e skill-master 132 passaram.
+bun run skills-check → exit 32 neste branch sozinho. Teto falhou em create-pr
+258/150, find-docs 160/150, orchestrate-implementation 495/200,
+test-driven-development 320/100 e using-git-worktrees 194/150. Description
+falhou em create-issue, create-pr, find-docs, test-driven-development e
+using-git-worktrees. Portabilidade falhou em orchestrate-implementation
+SKILL.md, harness-mapping.md e orchestrate-review task-envelope.md, que
+permanecem no texto da main. commit-changes 114 e skill-master 132 passaram.
 ```

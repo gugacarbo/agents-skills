@@ -63,15 +63,6 @@ NEGATIVE_TRIGGER_RE = re.compile(
     r"\b(?:do not|don't|never|not for|nao use|não use)\b", re.I
 )
 POSITIVE_TRIGGER_RE = re.compile(r"\buse (?:when|only|for|this)\b", re.I)
-# Pacotes de skill já aprovados na #21 atualizam a description no próprio PR.
-PENDING_DESCRIPTION = {
-    "create-issue",
-    "create-pr",
-    "find-docs",
-    "orchestrate-implementation",
-    "test-driven-development",
-    "using-git-worktrees",
-}
 REVIEW_NEIGHBORS = {
     "orchestrate-review": ("web-design-guidelines",),
     "web-design-guidelines": ("orchestrate-review",),
@@ -510,8 +501,6 @@ def check_metadata(root):
 
 
 def check_description_governance(rel, skill_name, desc):
-    if skill_name in PENDING_DESCRIPTION:
-        return []
     problems = []
     words = desc.split()
     if len(words) > MAX_DESCRIPTION_WORDS:

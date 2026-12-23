@@ -219,6 +219,22 @@ describe("skill authoring tooling", () => {
 		}
 	});
 
+	test("skills-check fails when create-pr description lacks a negative trigger", () => {
+		const root = makeTempDir("skills-check-create-pr-description-test");
+		try {
+			write(
+				join(root, "skills", "create-pr", "SKILL.md"),
+				"---\nname: create-pr\ndescription: Use when preparing or opening a pull request.\n---\n\n# Create PR\n",
+			);
+
+			const result = run(["python3", skillsCheck, "--root", root]);
+			expect(result.exitCode & 32).toBe(32);
+			expect(result.stdout).toContain("quando não usar");
+		} finally {
+			cleanup(root);
+		}
+	});
+
 	test("skills-check fails when a description is long or missing a negative trigger", () => {
 		const root = makeTempDir("skills-check-description-test");
 		try {
