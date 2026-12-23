@@ -28,6 +28,10 @@
       "name": "@gugacarbo/skill-commit-changes",
       "version": "0.0.0",
     },
+    "skills/find-docs": {
+      "name": "@gugacarbo/skill-find-docs",
+      "version": "0.0.0",
+    },
     "skills/orchestrate-implementation": {
       "name": "@gugacarbo/skill-orchestrate-implementation",
       "version": "0.0.0",
@@ -261,6 +265,8 @@
     "@gugacarbo/skill-brainstorm": ["@gugacarbo/skill-brainstorm@workspace:skills/brainstorm"],
 
     "@gugacarbo/skill-commit-changes": ["@gugacarbo/skill-commit-changes@workspace:skills/commit-changes"],
+
+    "@gugacarbo/skill-find-docs": ["@gugacarbo/skill-find-docs@workspace:skills/find-docs"],
 
     "@gugacarbo/skill-master": ["@gugacarbo/skill-master@workspace:skills/skill-master"],
 
