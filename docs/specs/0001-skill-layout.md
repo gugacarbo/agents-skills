@@ -8,6 +8,7 @@ implemented-by:
   - src/build.sh
   - src/install.sh
   - src/update.sh
+  - src/tests/catalog.test.ts
   - src/tests/skills-tooling.test.ts
   - src/tests/update.test.ts
 ---
@@ -78,6 +79,8 @@ Distribuição:
 - Em repositório consumidor, commitar uma árvore (`.agents/skills`) e gerar a
   do outro harness por setup/symlink.
 - OpenCode lê a fonte global `~/.agents/skills`.
+- O README lista toda skill ativa em "Skills incluídas", com dono, fonte e data
+  da última revisão. `src/tests/catalog.test.ts` falha se faltar ou sobrar linha.
 
 Skills de terceiros mantidas aqui:
 
