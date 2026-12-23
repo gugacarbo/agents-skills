@@ -91,20 +91,19 @@ nome é informado, todas as skills disponíveis são instaladas.
 
 ## Skills incluídas
 
-| Skill                        | Descrição                                                           |
-| ---------------------------- | ------------------------------------------------------------------- |
-| `brainstorm`                 | Resolve decisões de intenção, escopo e trade-off com apoio visual   |
-| `commit-changes`             | Cria commits com mensagens no padrão Conventional Commits           |
-| `create-issue`               | Triagem e redação de issues (básica, user story ou Epic)            |
-| `create-pr`                  | Prepara e abre Pull Requests isolando o trabalho pretendido         |
-| `find-docs`                  | Busca documentação atualizada de bibliotecas e frameworks           |
-| `orchestrate-implementation` | Executa um plano de implementação com várias tarefas e reviews      |
-| `orchestrate-review`         | Review roteado de PR, branch, commits ou diff                       |
-| `react-best-practices`       | Regras de performance para React e Next.js (Vercel)                 |
-| `skill-master`               | Criação, edição e avaliação de skills reutilizáveis para agentes    |
-| `test-driven-development`    | Fluxo guiado por testes para features e correções                   |
-| `using-git-worktrees`        | Isolamento de trabalho em worktree, só quando pedido explicitamente |
-| `web-design-guidelines`      | Review de UI contra as Web Interface Guidelines                     |
+| Skill                        | Descrição                                                         |
+| ---------------------------- | ----------------------------------------------------------------- |
+| `brainstorm`                 | Resolve decisões de intenção, escopo e trade-off com apoio visual |
+| `commit-changes`             | Cria commits com mensagens no padrão Conventional Commits         |
+| `create-issue`               | Triagem e redação de issues (básica, user story ou Epic)          |
+| `create-pr`                  | Prepara e abre Pull Requests isolando o trabalho pretendido       |
+| `find-docs`                  | Busca documentação atualizada de bibliotecas e frameworks         |
+| `orchestrate-implementation` | Executa um plano de implementação com várias tarefas e reviews    |
+| `orchestrate-review`         | Review roteado de PR, branch, commits ou diff                     |
+| `react-best-practices`       | Regras de performance para React e Next.js (Vercel)               |
+| `skill-master`               | Criação, edição e avaliação de skills reutilizáveis para agentes  |
+| `test-driven-development`    | Fluxo guiado por testes para features e correções                 |
+| `web-design-guidelines`      | Review de UI contra as Web Interface Guidelines                   |
 
 ## Exemplos
 
