@@ -18,8 +18,8 @@ ROLE PROMPT: <selected prompt>
 
 BOUNDARIES:
 - Read-only: no file or Git mutations. Use only exposed, authorized tools; no
-  controller-only planning/lifecycle tools (e.g. update_plan, wrap_up).
-  Return progress and final results as ordinary messages.
+  controller-only planning or lifecycle tools. Return progress and final results
+  as ordinary messages.
 - Set the assigned working directory per command using supported tool controls;
   verify effective directory/repository. Directory changes do not persist.
 - Grouped read-only Git commands are allowed (diff, log, show, stat). Do not
@@ -44,9 +44,8 @@ execution metadata.
 
 ## Native delegation
 
-When the harness exposes native agent definitions (e.g. a `spawn_subagent` tool with
-`agent`, `task`, `context`, `readonly`, `isolation` and `background`), map this envelope
-onto those fields, use the native code-reviewer definition when it exists, set
-`readonly: true` so the read-only boundary is enforced by tool scope plus text, and use
-the model configured in that native definition as the repository mapping without extra
-per-run approval.
+When the harness exposes native agent definitions or structured delegation fields,
+map this envelope onto those fields, use the native code-reviewer definition when it
+exists, keep the read-only boundary in tool scope plus text, and use the model
+configured in that native definition as the repository mapping without extra per-run
+approval.

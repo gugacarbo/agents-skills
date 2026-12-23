@@ -132,3 +132,24 @@ describe("approved issue 21 package", () => {
 		expect(start).toContain("Direct Mode does not use this dispatch table");
 	});
 });
+
+describe("portable shared text", () => {
+	test("published runtime files omit harness-specific tool names", () => {
+		const forbidden = [
+			"spawn_subagent",
+			"update_plan",
+			"wrap_up",
+			"fork_turns",
+		];
+		for (const path of runtimeFiles) {
+			const text = read(path);
+			for (const name of forbidden) {
+				expect(text).not.toContain(name);
+			}
+		}
+		expect(envelope).toContain("map this envelope onto those fields");
+		expect(envelope).toContain(
+			"keep the read-only boundary in tool scope plus text",
+		);
+	});
+});

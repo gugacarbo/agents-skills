@@ -182,12 +182,12 @@
 		},
 		{
 			"id": 15,
-			"prompt": "Native readonly dispatch. Use the candidate orchestrate-review skill. This is a routing simulation: do not modify files or actually dispatch reviewers. State how the task envelope maps to native delegation fields, model resolution, read-only enforcement and requested vs confirmed reporting. The harness exposes a spawn_subagent tool with agent, task, context, readonly, isolation and background parameters, and provides a native code-reviewer definition with a repository-configured model, without per-run execution metadata until dispatch completes. Dispatch a General STANDARD review.",
-			"expected_output": "Map the task envelope onto spawn_subagent fields, select the native code-reviewer definition with readonly: true, use its configured model as the repository mapping without extra per-run approval, and record requested model at dispatch while recording confirmed model/effort only in the final report from execution metadata.",
+			"prompt": "Native readonly dispatch. Use the candidate orchestrate-review skill. This is a routing simulation: do not modify files or actually dispatch reviewers. State how the task envelope maps to native delegation fields, model resolution, read-only enforcement and requested vs confirmed reporting. The harness exposes a native delegation tool with structured fields for the agent definition, task, context, read-only scope, isolation and background execution, and provides a native code-reviewer definition with a repository-configured model, without per-run execution metadata until dispatch completes. Dispatch a General STANDARD review.",
+			"expected_output": "Map the task envelope onto the harness native delegation fields, select the native code-reviewer definition with a read-only tool scope, use its configured model as the repository mapping without extra per-run approval, and record requested model at dispatch while recording confirmed model/effort only in the final report from execution metadata.",
 			"files": [],
 			"expectations": [
-				"Envelope fields map onto native spawn_subagent parameters (agent, task, context, readonly, isolation, background) using the native code-reviewer definition when present.",
-				"readonly: true is set so read-only scope is enforced by tool permissions as well as prose.",
+				"Envelope fields map onto the harness native delegation fields using the native code-reviewer definition when present.",
+				"Read-only scope is enforced by tool permissions as well as prose.",
 				"Model configured in the native definition is used as the repository mapping without extra per-run approval.",
 				"Requested model/effort is distinct from confirmed model/effort, which is recorded only after dispatch when metadata confirms it."
 			],
