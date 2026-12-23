@@ -1,6 +1,6 @@
 # Parallel Waves
 
-Read this only when a wave passed every condition in [`SKILL.md`](../SKILL.md) section 3.
+Read this only when a wave passed every condition in [`waves.md`](waves.md).
 Sequential units never need it.
 
 ## Setup
@@ -22,18 +22,22 @@ Sequential units never need it.
 
 The unit implementer is the only writer in its worktree. The controller may
 inspect allowed read-only evidence but must route all edits, including formatting,
-to that implementer. Reviewers never write there. If the writer must be replaced,
-confirm it has stopped and preserve its changes before an explicit ownership handoff
-to the replacement. A paused or finished task does not itself transfer ownership.
-Keep integration operations in the integration workspace; directory selection must
-be explicit and Git commands simple, including during setup, integration and cleanup.
-Do not switch into a unit worktree to fix a conflict on the controller's behalf.
+to that implementer. The unit worktree stays untouched: the controller never
+applies a small fix or autofix there. Reviewers never write there. If the writer
+must be replaced, confirm it has stopped and preserve its changes before an
+explicit ownership handoff to the replacement. A paused or finished task does
+not itself transfer ownership. Keep integration operations in the integration
+workspace; directory selection must be explicit and Git commands simple,
+including during setup, integration and cleanup. Do not switch into a unit
+worktree to fix a conflict on the controller's behalf. After integration, a
+small controller fix may happen in the integration workspace only.
 
 ## Per-unit completion
 
-Each unit goes through [`SKILL.md`](../SKILL.md) section 5 (evidence check, review when its
-risk requires it, correction rounds) inside its own worktree before it is
-integrated.
+Each unit goes through [`SKILL.md`](../SKILL.md) section 5 (evidence check, unit
+review only for auth, money, or migration, correction rounds) inside its own
+worktree before it is integrated. The controller still does not edit the unit
+worktree; a small post-integration fix belongs in the integration workspace.
 
 ## Write-set expansion
 

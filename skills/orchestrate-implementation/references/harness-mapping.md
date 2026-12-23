@@ -1,7 +1,7 @@
 # Harness Delegation Mapping
 
 Read this file only when the harness exposes native agent definitions or
-structured delegation fields (for example, a `spawn_subagent` tool).
+structured delegation fields.
 
 ## Role and field mapping
 
@@ -9,9 +9,7 @@ When native fields exist in the dispatch tool, map orchestration concepts onto
 them instead of flattening everything into a free-form prompt:
 
 - **Native agent definitions:** map roles to matching native agent definitions
-  only when those definitions actually exist in the harness (for example,
-  `implement` / fixers -> `implementador`, `task review` / `final review` ->
-  `revisor-codigo`, architecture questions -> `arquiteto`). Never reference an
+  only when those definitions actually exist in the harness. Never reference an
   agent definition that is not present in the current harness.
 - **Structured brief (`task` / `context`):** pass the objective, acceptance
   criteria, constraints, and workspace in `task`, and keep minimal unit/review
@@ -35,8 +33,8 @@ them instead of flattening everything into a free-form prompt:
   [`generic-reviewer-prompt.md`](generic-reviewer-prompt.md) — never text
   alone when the tool supports enforcement.
 - Do not claim or rely on controls that the dispatch tool lacks. If a field
-  (`readonly`, `isolation`, `background`, `fork_turns`, or effort) is missing or
-  ignored by the tool, omit it, keep the textual boundary, and disclose any
+  (read-only, isolation, background, context isolation, or effort) is missing
+  or ignored by the tool, omit it, keep the textual boundary, and disclose any
   missing context or workspace isolation in the run state/summary.
 
 ## Native model defaults and confirmation
